@@ -28,39 +28,23 @@ Explain the relationship between this proposal and existing C++ formatting facil
 
 ## Motivation
 
-_Describe the problem being addressed and why existing facilities are insufficient._
-
-
 Enumeration types are frequently used to represent finite sets of named values, and those names often carry more meaning than their underlying integral representations.
-When enumerations are used in diagnostics, logging, user interfaces, serialization, or other contexts requiring textual output, representing an enumerated value by its identifier is often preferable to representing it numerically.
-However, the C++ Standard Library does not currently provide a general facility for converting an enumeration value to the identifier of its corresponding enumerator or for formatting enumerations in this manner.
+When enumerations are used in diagnostics, logging, user interfaces, serialization, or other contexts requiring textual output, representing an enumerated value by the identifier of its corresponding enumerator is often preferable to representing it numerically.
+However, the C++ Standard Library does not currently provide a general facility for converting an enumeration value to its enumerator identifier or for formatting enumerations in this manner.
 
-Programmers have consequently resorted to a variety of workarounds, including manually maintained `switch` statements, macro-generated enumerator lists, and compiler-specific function-signature parsing techniques.
+Programmers have consequently resorted to a variety of workarounds, including manually maintained `switch` statements, macro-generated enumerator lists, compiler-specific function-signature parsing techniques, and custom `std::formatter` specializations.
 These approaches introduce varying degrees of maintenance burden, portability concerns, and implementation complexity.
 Even when a library provides enumeration stringification, integrating it with the standard formatting facilities may require additional customization, preventing users from naturally composing enumeration representations with the formatting capabilities already available for other types.
 
-This proposal provides a standard mechanism for stringifying enumerated values and formatting enumerations using their enumerator identifiers, underlying integral values, or type names.
-It further provides mechanisms for selecting canonical names among aliases, specifying per-type formatting defaults, and controlling type qualification.
-By integrating enumeration formatting with the existing standard library facilities, this proposal seeks to replace disparate workarounds with a portable, composable, and extensible interface.
+Existing facilities also provide no standard means of expressing several common enumeration formatting requirements.
+Enumerations may contain aliases for the same underlying value, for which a user may wish to designate a canonical identifier.
+Users may wish to opt individual enumeration types into formatting while specifying a default representation or format string that remains overridable at the call site.
+Furthermore, enumeration values need not correspond to any declared enumerator, necessitating predictable behavior for such values and a means of determining whether a value corresponds to a named enumerator.
 
-
-
-Scoped enumerations are widely used in modern C++ to prevent implicit conversions to integers and avoid polluting enclosing scopes with enumerator names.
-However, the standard library still lacks direct, ergonomic support for turning enumeration values into strings or formatting them with `std::format` and `std::print`.
-
-Today, programmers who want to log, display, or serialize a scoped enumeration must choose between writing repetitive boilerplate (such as `switch` statements or X-macros), adopting third-party libraries that rely on compiler-specific signature-parsing workarounds, or authoring custom `std::formatter` specializations for individual enum types.
-Meanwhile, `std::to_string` already serves as a familiar single-argument stringification entry point across the standard library, yet provides no overloads for scoped enumerations.
-
-Even when enumerations are formatted, existing facilities provide no standard way to express author or call-site intent around common enumeration idioms:
-
-* **Canonical names for aliased values:** Enumerations frequently define multiple enumerators with the same underlying value (such as aliases or status codes), with no standard way to indicate which identifier is canonical.
-* **Opt-in and configurable defaults:** Users may already provide custom `std::formatter` specializations for certain enumerations, or want an enumeration to default to a specific representation or format string while still allowing call-site overrides.
-* **Unenumerated values:** Values outside the declared enumerators can arise via casts or external input, requiring predictable behavior and a clear way to test whether a value corresponds to a named enumerator.
-
-C++26 reflection (`[@P2996R13]`) and annotations (`[@P3393R4]`) provide the compile-time introspection and metadata mechanisms needed to inspect enumerators and attach library vocabulary cleanly.
-This proposal builds on those facilities to provide `std::to_string` overloads for enumerable scoped enumerations and an opt-in, annotation-driven `std::formatter` specialization, supported by `<annotations>` and `std::is_enumerated_value`.
-
-
+C++26 reflection ([@P2996R13]) and annotations ([@P3393R4]) provide the compile-time introspection and metadata mechanisms needed to address these requirements.
+This proposal builds on those facilities to provide `std::to_string` overloads for enumerable scoped enumerations and an opt-in, annotation-driven `std::formatter` specialization.
+Both facilities support stringification by enumerator identifier, canonical-name selection, and handling of unenumerated values.
+The formatter additionally supports representations based on underlying integral values or type names, configurable defaults, and type qualification.
 
 ## Scope
 
@@ -70,7 +54,7 @@ It includes both scoped and unscoped enumerations in the `std::formatter` specia
 Unscoped enumerations implicitly convert to their underlying integral types, meaning calls such as `std::to_string(e)` are already well-formed today and produce numeric output.
 Defining additional `std::to_string` overloads for unscoped enumerations would inevitably change the meaning of some existing code, violating the proposal's status as a pure extension.
 
-As scoped enumerations do not have this implicit conversion, calls like `std::to_string(e)` are not currently valid for them, and the proposed overloads support them unconditionally.
+As scoped enumerations do not have this implicit conversion, calls such as `std::to_string(e)` are not currently well-formed for them, and the proposed overloads support them unconditionally.
 However, programmers may have supplied their own `std::formatter` specializations for some enumeration types.
 To avoid potential conflicts with existing user-supplied formatting customizations, the proposed partial specialization restricts participation to enumerations annotated as formattable with one of the proposed annotations.
 
@@ -394,7 +378,7 @@ void contrived_use(telnet::command  cmd)
 ```
 :::
 
-*The code in the "Before" column is adapted from a real project written by the author of this paper. Everything was compacted for the space available. The code should be considered illustrative rather than normative.*
+*The code in the "Before" column is adapted from a real project written by the author of this paper. Everything was compacted for the space available. The code should be considered illustrative.*
 
 # Impact on the Standard
 
@@ -478,7 +462,7 @@ The *normal* tier follows and consists of enumerators not so designated.
 ### Annotations
 
 Annotations are vocabulary.
-Introduced in [@P3393R4], they bring a new dimension in which code can communicate both with other code and with programmers.
+Introduced in [@P3394R4], they bring a new dimension in which code can communicate both with other code and with programmers.
 Absent standard terminology, libraries will inevitably invent their own, and like with natural languages, speakers of one dialect will not understand the slang of other dialects.
 Introducing sound annotations into the standard in an ergonomic way will have a large impact on compatibility, interoperability, and consistency as the feature becomes widely used.
 
@@ -770,46 +754,229 @@ The chosen design follows the [@D&E] principle that C++ rejects actual errors ra
 
 ## Overview
 
-Summarize the proposed functionality.
+This proposal introduces facilities for determining whether an enumeration value corresponds to a declared enumerator, converting scoped enumeration values to strings, and formatting annotated enumeration types with configurable default representations.
 
-## Stringification
+The proposed `std::is_enumerated_value` provides a constexpr facility for testing whether an enumeration value matches a declared enumerator.
+The proposed `std::to_string` overloads for scoped enumerations use reflection to produce enumerator identifiers for enumerated values and type-qualified representations for values without a matching enumerator.
+When enumerators share a value, an annotation allows users to designate preferred enumerators for string conversion.
+
+The proposal additionally introduces an opt-in `std::formatter` specialization for annotated enumeration types, supporting string, integer, and type representations, configurable qualification, and standard format specifications.
+An annotation object allows users to specify default representations and format specifications on a per-type basis, while preserving the flexibility of call-site formatting overrides.
+
+## `std::is_enumerated_value`
+
+_In `<utility>`_
+```cpp
+namespace std {
+    template<$enumerable-enum$ E>
+    constexpr bool is_enumerated_value(E value) noexcept;
+}
+```
+
+Returns `true` if and only if `value` has the same value as at least one enumerator reflected in `std::meta::enumerators_of(^^E)`.
+
+## `std::to_string`
+
+_In `<string>`_
+```cpp
+namespace std {
+    template<$enumerable-scoped-enum$ E>
+    std::string to_string(E value);
+}
+```
+
+Returns a `std::string` containing the textual representation of `value` as follows:
+
+1. If `std::is_enumerated_value(value)` is `true`, the result contains the identifier of the selected enumerator (determined by the alias resolution rules in [Enumerator Aliases]), unqualified.
+2. Otherwise, the result contains the type-qualified pseudo-enumerator string formed from the identifier of `E`, `"::"`, and the result of `std::to_string(std::to_underlying(value))`.
+
+Arguments of unscoped enumeration types do not satisfy the constraint, so existing calls that rely on implicit conversion to the underlying type continue to behave as specified today.
+Calls with non-enumerable scoped enumeration arguments fail constraint satisfaction and overload resolution, making those calls ill-formed.
 
 ## Formatting Semantics
 
-_Describe the formatting behavior, including:
+The proposed constrained `std::formatter` partial specialization is declared in `<format>`.
 
-- Default representations.
-- Format-specification syntax.
-- Qualified and unqualified representations.
-- Integer representations.
-- Forwarded format specifications.
-- Type-name representations.
-_
+### Opt-In and Default Representations
+
+The proposed `std::formatter<E, CharT>` specialization participates in overload resolution only when `E` is an enumeration type to which an annotation object of type `std::annotations::basic_formattable_with_default<...>` appertains.
+If `E` is not so annotated, `std::formatter<E, CharT>` is disabled, leaving existing or user-defined specializations unaffected.
+
+When formatting a value `v` of type `E`:
+
+* **Single applicable annotation**: If more than one annotation of a type specializing `std::basic_formattable_with_default` with `FormatSpecifierCharT` matching `CharT` appertains to `E`, the instantiation of `std::formatter<E, CharT>` is ill-formed.
+* **Effective default representation:** The (possibly empty) default format specification in the annotation object appertaining to `E` supplies the default representation (and any default format specifier). If the default format specification is empty, the default representation is *string* (`'s'`).
+* **Smart default qualification:**
+  * When formatting using the *string* representation:
+    * If `std::is_enumerated_value(v)` is `true`, the default qualification is *unqualified* (`'u'`).
+    * If `std::is_enumerated_value(v)` is `false`, the default qualification is *qualified* (`'q'`).
+    * These rules restate the rules in [`std::to_string`], so the formatter under default qualification must produce the same result as formatting the result of `std::to_string(v)`. For unscoped enumerations, this result is equivalent to formatting the result of `std::to_string` for the same value, were the enumeration scoped.
+  * When formatting using the *integer* representation (`'i'`), the default qualification is *unqualified* (`'u'`).
+  * When formatting using the *type* representation (`'t'`), qualification does not apply because the output is the enumeration type's identifier itself.
+
+### Format-Specification Grammar and Parsing
+
+The format specification for an annotated enumeration is parsed by `formatter::parse` according to:
+
+```ebnf
+enum-format-spec =
+    enum-part , ":" , std-format-spec
+  | enum-part
+  | [ ":" ] , std-format-spec ;
+
+enum-part      = representation , [ qualification ] ;
+representation = "s" | "i" | "t" ;
+qualification  = "q" | "u" ;
+```
+
+As a *std-format-spec* may be an empty sequence, it is not redundantly marked as optional.
+
+Parsing rules and edge cases are as follows:
+
+* **Empty or omitted specification (`{}` or `{:}`):** Uses the annotation's default (or *string* representation with smart qualification) and default formatting for that representation.
+* **Leading colon / empty prefix (`{::}`):** Treats the representation and qualification prefix as empty (falling back to defaults) and parses the remainder after `':'` as the *std-format-spec*.
+* **Trailing colon with empty inner spec (`{:i:}`):** Selects the *integer* representation with an empty *std-format-spec*, equivalent to `{:i}`.
+* **Invalid specifiers:** Any character sequence that does not match the grammar above, or provides a *std-format-spec* invalid for the resolved representation type (for example, floating-point or hex flags when formatting a string), throws `std::format_error` during `parse`.
+* **Non-enumerable types:** If the resolved representation is `'s'` (either explicitly or by default) and `E` is not an enumerable type, `parse` throws `std::format_error`. Formatting with `'i'` or `'t'` remains valid for non-enumerable types.
+
+### Representation and Qualification Behavior
+
+When formatting a value `v` of type `E`:
+
+* **String representation (`'s'`):**
+  * If `std::is_enumerated_value(v)` is `true`, selects the winning enumerator identifier per [Enumerator Aliases]. If qualified (`'q'`), prepends `<enum_name>::` to the identifier. Formats the resulting character sequence using `std::formatter<std::basic_string_view<CharT>, CharT>` with any provided *std-format-spec*.
+  * If `std::is_enumerated_value(v)` is `false`, forms `<enum_name>::<decimal_underlying_value>` (using *qualified* as the default unless overridden) and formats it with `std::formatter<std::basic_string_view<CharT>, CharT>` and any provided *std-format-spec*.
+* **Integer representation (`'i'`):**
+  * Converts `v` via `std::to_underlying(v)` and formats it using the standard formatter for the underlying integral type with any provided *std-format-spec*.
+  * If qualified (`'q'`), prepends `<enum_name>::` to the formatted underlying value output.
+  * The type-qualification prefix is prepended **after** formatting the underlying value and is not affected by the *std-format-spec*.
+* **Type representation (`'t'`):**
+  * Formats the identifier of `E` using `std::formatter<std::basic_string_view<CharT>, CharT>` with any provided *std-format-spec*.
+
 ## Enumerator Aliases
 
-_Describe canonical enumerator selection and alias handling._
+When multiple enumerators of `E` have the same underlying value, `std::to_string` and the *string* formatter representation select a single enumerator identifier by priority tier:
+
+1. **Canonical tier:** Enumerators of `E` to which `std::annotations::canonical` appertains.
+2. **Normal tier:** All other enumerators of `E` without `std::annotations::canonical`.
+
+Within the highest-priority tier containing an enumerator equal to `v`, the **first** matching enumerator in declaration order is chosen.
+If multiple enumerators are annotated with `std::annotations::canonical` for the same value, declaration order breaks the tie deterministically.
 
 ## Annotations
 
-_Describe the annotation facilities and their semantics._
+All proposed annotations are declared in the header `<annotations>` within the inline namespace `std::annotations`.
 
 ### `std::annotations::canonical`
 
+An annotation object used by [Enumerator Aliases] to designate an enumerator declaration as belonging to the *canonical* tier when multiple enumerators may share an underlying value.
+
+```cpp
+namespace std::inline annotations {
+    struct $canonical-annotation$ {}; //exposition only
+
+    inline constexpr $canonical-annotation$ canonical{};
+}
+```
+
 ### `std::annotations::basic_formattable_with_default`
+
+This class template, parameterized by the representation character type `RepresentationCharT` and format specifier character type `FormatSpecifierCharT`, holds a view into the default format specification passed to its `consteval` constructor.
+`RepresentationCharT` serves only to distinguish the type of the annotation for the desired representation character type.
+As the requirements for structural types necessitate public structural data members for the default format specification view, those data members are *unspecified*.
+
+***Implementation Note:** Currently, the type must store public data members such as a pointer and a size.
+Should that requirement be relaxed in a future standard, the choice not to specify the data members leaves room for proper encapsulation without a breaking change.
+Implementations concerned with ABI compatibility may choose a layout equivalent to that of `std::basic_string_view<FormatSpecifierCharT>` to anticipate such a change.
+(See [Structural Types].)*
+
+```cpp
+namespace std::inline annotations {
+    template<typename RepresentationCharT, typename FormatSpecifierCharT = char>
+    struct basic_formattable_with_default {
+        template<std::size_t N>
+        consteval explicit basic_formattable_with_default(const FormatSpecifierCharT(&format_spec)[N]);
+
+        consteval basic_formattable_with_default();
+
+        constexpr explicit(false) operator std::basic_string_view<FormatSpecifierCharT>() const noexcept;
+
+        friend constexpr bool operator==(const basic_formattable_with_default& lhs, const basic_formattable_with_default& rhs) noexcept;
+    };
+}
+```
+
+The constructor taking a format specification character array calls `std::define_static_string` to obtain a pointer to a static-storage character sequence containing the format specification.
+The conversion operator returns a `std::basic_string_view<FormatSpecifierCharT>` referring to that static-storage character sequence.
 
 ### `std::annotations::formattable_with_default`
 
+Convenience alias template for `char`-based formatting defaults:
+
+```cpp
+namespace std::inline annotations {
+    template<typename FormatSpecifierCharT = char>
+    using formattable_with_default = basic_formattable_with_default<char, FormatSpecifierCharT>;
+}
+```
+
 ### `std::annotations::formattable`
 
-### UTF8 Support
+A default-constructed annotation object enabling `std::formatter` support with default string representation and no pre-configured format specifier:
 
-#### `std::annotations::u8formattable_with_default`
-
-#### `std::annotations::u8formattable`
+```cpp
+namespace std::inline annotations {
+    inline constexpr formattable_with_default<char> formattable{};
+}
+```
 
 ## Examples
 
-_Provide representative examples demonstrating the proposed functionality._
+```cpp
+import std;
+
+enum class [[=std::formattable]] http_status : std::int32_t {
+  ok                              = 200,
+  created                         = 201,
+  bad_syntax                      = 400,
+  bad_request [[=std::canonical]] = 400,
+  //...
+};
+
+inline constexpr std::formattable_with_default hex_code{"i:#06x"};
+
+enum class [[=hex_code]] register_mask : std::uint16_t {
+  enable  = 0x0001,
+  irq_en  = 0x0002,
+};
+
+int main() {
+  auto status       = http_status{400};
+  auto unenumerated = http_status{999};
+  auto rm           = register_mask::enable;
+
+  //std::to_string on scoped enum (uses canonical alias for 400)
+  std::println("{}", std::to_string(http_status::bad_syntax)); //"bad_request"
+  std::println("{}", std::to_string(unenumerated));            //"http_status::999"
+
+  //std::formatter with default string, explicit qualification, and inner spec
+  std::println("{}", status);          //"bad_request"
+  std::println("{:sq}", status);       //"http_status::bad_request"
+  std::println("{:s:>15}", status);    //"    bad_request"
+  std::println("{}", unenumerated);    //"http_status::999"
+  std::println("{:su}", unenumerated); //"999"
+
+  //Per-type default ("i:#06x") with call-site override
+  std::println("{}", rm);           //"0x0001"
+  std::println("{:s}", rm);         //"enable"
+  std::println("{0:t}::{0:i}", rm); //"register_mask::1"
+
+  //Detect an unenumerated value
+  if (!std::is_enumerated_value(unenumerated)) {
+    std::println("Unenumerated status: {}", std::to_underlying(unenumerated));
+  }
+}
+```
 
 # Implementation Experience
 
