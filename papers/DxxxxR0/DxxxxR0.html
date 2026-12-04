@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="mpark/wg21" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <meta name="dcterms.date" content="2026-11-29" />
+  <meta name="dcterms.date" content="2026-12-04" />
   <title>Scoped Enumeration Stringification and Annotation-Driven
 Defaultable Formatting with C++26 Static Reflection</title>
   <style>
@@ -1586,7 +1586,7 @@ and
   </tr>
   <tr>
     <td>Date:</td>
-    <td>2026-11-29</td>
+    <td>2026-12-04</td>
   </tr>
   <tr>
     <td style="vertical-align:top">Project:</td>
@@ -1717,30 +1717,58 @@ Behavior</a></li>
 </ul></li>
 <li><a href="#examples-1" id="toc-examples-1"><span class="toc-section-number">6.7</span> Examples</a></li>
 </ul></li>
-<li><a href="#implementation-experience" id="toc-implementation-experience"><span class="toc-section-number">7</span> Implementation Experience</a>
+<li><a href="#implementation-experience" id="toc-implementation-experience"><span class="toc-section-number">7</span> Implementation Experience</a></li>
+<li><a href="#proposed-wording" id="toc-proposed-wording"><span class="toc-section-number">8</span> Proposed Wording</a>
 <ul>
-<li><a href="#reference-implementation" id="toc-reference-implementation"><span class="toc-section-number">7.1</span> Reference Implementation</a></li>
-<li><a href="#implementation-status" id="toc-implementation-status"><span class="toc-section-number">7.2</span> Implementation Status</a></li>
-<li><a href="#testing" id="toc-testing"><span class="toc-section-number">7.3</span> Testing</a></li>
-</ul></li>
-<li><a href="#feature-test-macro" id="toc-feature-test-macro"><span class="toc-section-number">8</span> Feature-Test Macro</a></li>
-<li><a href="#proposed-wording" id="toc-proposed-wording"><span class="toc-section-number">9</span> Proposed Wording</a>
-<ul>
-<li><a href="#header-changes" id="toc-header-changes"><span class="toc-section-number">9.1</span> Header Changes</a></li>
-<li><a href="#library-specification-changes" id="toc-library-specification-changes"><span class="toc-section-number">9.2</span> Library Specification
+<li><a href="#header-changes" id="toc-header-changes"><span class="toc-section-number">8.1</span> Header Changes</a></li>
+<li><a href="#library-specification-changes" id="toc-library-specification-changes"><span class="toc-section-number">8.2</span> Library Specification
 Changes</a></li>
-<li><a href="#feature-test-macro-changes" id="toc-feature-test-macro-changes"><span class="toc-section-number">9.3</span> Feature-Test Macro
+<li><a href="#feature-test-macro-changes" id="toc-feature-test-macro-changes"><span class="toc-section-number">8.3</span> Feature-Test Macro
 Changes</a></li>
 </ul></li>
-<li><a href="#acknowledgements" id="toc-acknowledgements"><span class="toc-section-number">10</span> Acknowledgements</a></li>
-<li><a href="#bibliography" id="toc-bibliography"><span class="toc-section-number">11</span> References</a></li>
+<li><a href="#acknowledgements" id="toc-acknowledgements"><span class="toc-section-number">9</span> Acknowledgements</a></li>
+<li><a href="#bibliography" id="toc-bibliography"><span class="toc-section-number">10</span> References</a></li>
 </ul>
 </nav>
 <h1 data-number="1" id="abstract"><span class="header-section-number">1</span> Abstract<a href="#abstract" class="self-link"></a></h1>
-<p>This paper proposes …</p>
-<p>Introduce the problem domain and the proposed facility.</p>
-<p>Explain the relationship between this proposal and existing C++
-formatting facilities.</p>
+<p>This paper proposes extensions to the C++ Standard Library, built on
+C++26 reflection (<span class="citation" data-cites="P2996R13"><a href="https://wg21.link/p2996r13">[P2996R13]</a></span>) and annotations
+(<span class="citation" data-cites="P3394R4"><a href="https://wg21.link/p3394r4">[P3394R4]</a></span>), for inspecting
+enumeration membership, converting scoped enumeration values to strings,
+and formatting annotated enumerations with configurable defaults.</p>
+<p>It introduces
+<code class="sourceCode cpp">std<span class="op">::</span>is_enumerated_value</code>
+in
+<code class="sourceCode cpp"><span class="op">&lt;</span>utility<span class="op">&gt;</span></code>
+to determine whether an enumeration value corresponds to a declared
+enumerator and constrained
+<code class="sourceCode cpp">std<span class="op">::</span>to_string</code>
+overloads in
+<code class="sourceCode cpp"><span class="op">&lt;</span>string<span class="op">&gt;</span></code>
+that convert enumerable scoped enumeration values to their corresponding
+enumerator identifiers or to type-qualified representations for
+unenumerated values. When multiple enumerators share a value, a new
+annotation object allows programmers to designate a preferred
+identifier.</p>
+<p>The paper additionally proposes standard annotation vocabulary in
+<code class="sourceCode cpp"><span class="op">&lt;</span>annotations<span class="op">&gt;</span></code>
+and an opt-in partial specialization of
+<code class="sourceCode cpp">std<span class="op">::</span>formatter</code>
+in
+<code class="sourceCode cpp"><span class="op">&lt;</span>format<span class="op">&gt;</span></code>
+for annotated scoped and unscoped enumerations. Its configurable format
+specification supports string, underlying-integral, and type-name
+representations, optional type qualification, and the standard
+formatting capabilities appropriate to each representation. New
+annotation types allow enumeration authors to establish per-type default
+representations and format specifications while preserving the ability
+of callers to override those defaults.</p>
+<p>Together, these facilities integrate enumeration stringification and
+formatting with existing C++ Standard Library interfaces, eliminating
+the need for error-prone manual
+<code class="sourceCode cpp"><span class="cf">switch</span></code>
+statements, macros, non-portable signature parsing, and boilerplate
+custom formatter specializations in common use cases.</p>
 <details class="collapsed">
 <summary>
 <h1 data-number="2" id="revision-history"><span class="header-section-number">2</span> <span class="collapse-marker"></span>Revision History<a href="#revision-history" class="self-link"></a></h1>
@@ -1786,7 +1814,7 @@ declared enumerator, necessitating predictable behavior for such values
 and a means of determining whether a value corresponds to a named
 enumerator.</p>
 <p>C++26 reflection (<span class="citation" data-cites="P2996R13"><a href="https://wg21.link/p2996r13">[P2996R13]</a></span>) and annotations
-(<span class="citation" data-cites="P3393R4"><a href="#ref-P3393R4" role="doc-biblioref"><strong>P3393R4?</strong></a></span>) provide the
+(<span class="citation" data-cites="P3394R4"><a href="https://wg21.link/p3394r4">[P3394R4]</a></span>) provide the
 compile-time introspection and metadata mechanisms needed to address
 these requirements. This proposal builds on those facilities to provide
 <code class="sourceCode cpp">std<span class="op">::</span>to_string</code>
@@ -2185,12 +2213,22 @@ for enumerable scoped enumerations in
 <p>The core principle of the proposed design is to respect programmer
 intent, whether expressed or reasonably inferred. This sometimes means
 crafting a more complex structure behind a simple facade in order to
-facilitate that expression. C++ is a multi-paradigm language with a
-broad base of users and a rich history of trusting those individuals to
-decide what is best for their projects rather than forcing
-one-size-fits-all policy decisions. (See <span class="citation" data-cites="D&amp;E"><a href="#ref-D&amp;E" role="doc-biblioref">[D&amp;E]</a></span> section 4.2’s rule: “Don’t try
-to force people.”) The proposal also strives to maintain both backward
-and forward compatibility with the evolution of the Standard.</p>
+facilitate that expression. The proposal favors general, parameterized
+interfaces that accommodate diverse use cases while avoiding unnecessary
+commitments to particular representations or implementation
+mechanisms.</p>
+<p>C++ is a multi-paradigm language with a broad base of users and a
+rich history of trusting those individuals to decide what is best for
+their projects rather than forcing one-size-fits-all policy decisions.
+(See <span class="citation" data-cites="D&amp;E"><a href="#ref-D&amp;E" role="doc-biblioref">[D&amp;E]</a></span> section 4.2’s rule: “Don’t try
+to force people.”) The design seeks to serve the broadest practical
+range of users without imposing constraints on those with more
+specialized requirements.</p>
+<p>Finally, the proposal strives to maintain both backward and forward
+compatibility with the evolution of the Standard. Toward this aim, the
+design takes care to minimize disruption to currently conforming
+programs and carves out natural extension points while facilities like
+UTF-8 formatting and attribute reflection mature.</p>
 <h2 data-number="5.2" id="naming-and-interface-design"><span class="header-section-number">5.2</span> Naming and Interface Design<a href="#naming-and-interface-design" class="self-link"></a></h2>
 <h3 data-number="5.2.1" id="enumeration-membership-predicate"><span class="header-section-number">5.2.1</span> Enumeration Membership
 Predicate<a href="#enumeration-membership-predicate" class="self-link"></a></h3>
@@ -2978,9 +3016,9 @@ partial specialization is declared in
 Representations<a href="#opt-in-and-default-representations" class="self-link"></a></h3>
 <p>The proposed
 <code class="sourceCode cpp">std<span class="op">::</span>formatter<span class="op">&lt;</span>E<span class="op">,</span> CharT<span class="op">&gt;</span></code>
-specialization participates in overload resolution only when
+partial specialization is enabled only when
 <code class="sourceCode cpp">E</code> is an enumeration type to which an
-annotation object of type
+annotation object of a type specializing
 <code class="sourceCode cpp">std<span class="op">::</span>annotations<span class="op">::</span>basic_formattable_with_default<span class="op">&lt;...&gt;</span></code>
 appertains. If <code class="sourceCode cpp">E</code> is not so
 annotated,
@@ -3288,36 +3326,38 @@ specifier:</p>
 <h1 data-number="7" id="implementation-experience"><span class="header-section-number">7</span> Implementation Experience<a href="#implementation-experience" class="self-link"></a></h1>
 <p><em>Describe existing implementations, compiler support,
 implementation experience, and testing.</em></p>
-<h2 data-number="7.1" id="reference-implementation"><span class="header-section-number">7.1</span> Reference Implementation<a href="#reference-implementation" class="self-link"></a></h2>
-<p><em>Describe the reference implementation.</em></p>
-<h2 data-number="7.2" id="implementation-status"><span class="header-section-number">7.2</span> Implementation Status<a href="#implementation-status" class="self-link"></a></h2>
-<p><em>Describe compiler and library support.</em></p>
-<h2 data-number="7.3" id="testing"><span class="header-section-number">7.3</span> Testing<a href="#testing" class="self-link"></a></h2>
-<p><em>Describe the testing strategy and relevant test
-coverage.</em></p>
-<h1 data-number="8" id="feature-test-macro"><span class="header-section-number">8</span> Feature-Test Macro<a href="#feature-test-macro" class="self-link"></a></h1>
-<p><em>Specify the proposed feature-test macro and its value.</em></p>
-<h1 data-number="9" id="proposed-wording"><span class="header-section-number">9</span> Proposed Wording<a href="#proposed-wording" class="self-link"></a></h1>
-<p>_This section contains the proposed changes to the C++ working
-draft.</p>
-<p>Use markup tags like
-<code class="sourceCode cpp"><span class="op">[</span>added text<span class="op">]{.</span>add<span class="op">}</span></code>,
-<code class="sourceCode cpp"><span class="op">[</span>removed text<span class="op">]{.</span>rm<span class="op">}</span></code>,
-and
-<code class="sourceCode cpp"><span class="op">[</span>removed text<span class="op">](</span>added text<span class="op">){.</span>sub<span class="op">}</span></code>._</p>
-<blockquote>
-<p>Modify Section [general.description] as follows:</p>
-<p>The behavior of the function shall be modified to <span class="add"><ins>support the new functionality</ins></span> <span class="rm"><del>throw an exception</del></span>.</p>
-</blockquote>
-<h2 data-number="9.1" id="header-changes"><span class="header-section-number">9.1</span> Header Changes<a href="#header-changes" class="self-link"></a></h2>
+<!--
+## Reference Implementation
+
+_Describe the reference implementation._
+
+## Implementation Status
+
+_Describe compiler and library support._
+
+## Testing
+
+_Describe the testing strategy and relevant test coverage._
+-->
+<h1 data-number="8" id="proposed-wording"><span class="header-section-number">8</span> Proposed Wording<a href="#proposed-wording" class="self-link"></a></h1>
+<!--
+_This section contains the proposed changes to the C++ working draft.
+
+Use markup tags like `[added text]{.add}`, `[removed text]{.rm}`, and `[removed text](added text){.sub}`._
+
+> Modify Section [general.description] as follows:
+>
+> The behavior of the function shall be modified to [support the new functionality]{.add} [throw an exception]{.rm}.
+-->
+<h2 data-number="8.1" id="header-changes"><span class="header-section-number">8.1</span> Header Changes<a href="#header-changes" class="self-link"></a></h2>
 <p><em>Insert proposed wording.</em></p>
-<h2 data-number="9.2" id="library-specification-changes"><span class="header-section-number">9.2</span> Library Specification Changes<a href="#library-specification-changes" class="self-link"></a></h2>
+<h2 data-number="8.2" id="library-specification-changes"><span class="header-section-number">8.2</span> Library Specification Changes<a href="#library-specification-changes" class="self-link"></a></h2>
 <p><em>Insert proposed wording.</em></p>
-<h2 data-number="9.3" id="feature-test-macro-changes"><span class="header-section-number">9.3</span> Feature-Test Macro Changes<a href="#feature-test-macro-changes" class="self-link"></a></h2>
+<h2 data-number="8.3" id="feature-test-macro-changes"><span class="header-section-number">8.3</span> Feature-Test Macro Changes<a href="#feature-test-macro-changes" class="self-link"></a></h2>
 <p><em>Insert proposed wording.</em></p>
-<h1 data-number="10" id="acknowledgements"><span class="header-section-number">10</span> Acknowledgements<a href="#acknowledgements" class="self-link"></a></h1>
+<h1 data-number="9" id="acknowledgements"><span class="header-section-number">9</span> Acknowledgements<a href="#acknowledgements" class="self-link"></a></h1>
 <p><em>Acknowledge contributors and reviewers.</em></p>
-<h1 data-number="11" id="bibliography"><span class="header-section-number">11</span> References<a href="#bibliography" class="self-link"></a></h1>
+<h1 data-number="10" id="bibliography"><span class="header-section-number">10</span> References<a href="#bibliography" class="self-link"></a></h1>
 <div id="refs" class="references csl-bib-body" data-entry-spacing="0" role="list">
 <div id="ref-D&amp;E" class="csl-entry" role="listitem">
 [D&amp;E] Bjarne Stroustrup. <em>The Design and Evolution of C++</em>.
