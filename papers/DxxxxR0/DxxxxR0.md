@@ -13,11 +13,16 @@ toc-depth: 4
 
 # Abstract
 
-This paper proposes ...
+This paper proposes extensions to the C++ Standard Library, built on C++26 reflection ([@P2996R13]) and annotations ([@P3394R4]), for inspecting enumeration membership, converting scoped enumeration values to strings, and formatting annotated enumerations with configurable defaults.
 
-Introduce the problem domain and the proposed facility.
+It introduces `std::is_enumerated_value` in `<utility>` to determine whether an enumeration value corresponds to a declared enumerator and constrained `std::to_string` overloads in `<string>` that convert enumerable scoped enumeration values to their corresponding enumerator identifiers or to type-qualified representations for unenumerated values.
+When multiple enumerators share a value, a new annotation object allows programmers to designate a preferred identifier.
 
-Explain the relationship between this proposal and existing C++ formatting facilities.
+The paper additionally proposes standard annotation vocabulary in `<annotations>` and an opt-in partial specialization of `std::formatter` in `<format>` for annotated scoped and unscoped enumerations.
+Its configurable format specification supports string, underlying-integral, and type-name representations, optional type qualification, and the standard formatting capabilities appropriate to each representation.
+New annotation types allow enumeration authors to establish per-type default representations and format specifications while preserving the ability of callers to override those defaults.
+
+Together, these facilities integrate enumeration stringification and formatting with existing C++ Standard Library interfaces, eliminating the need for error-prone manual `switch` statements, macros, non-portable signature parsing, and boilerplate custom formatter specializations in common use cases.
 
 # Revision History {.collapsed}
 
@@ -41,7 +46,7 @@ Enumerations may contain aliases for the same underlying value, for which a user
 Users may wish to opt individual enumeration types into formatting while specifying a default representation or format string that remains overridable at the call site.
 Furthermore, enumeration values need not correspond to any declared enumerator, necessitating predictable behavior for such values and a means of determining whether a value corresponds to a named enumerator.
 
-C++26 reflection ([@P2996R13]) and annotations ([@P3393R4]) provide the compile-time introspection and metadata mechanisms needed to address these requirements.
+C++26 reflection ([@P2996R13]) and annotations ([@P3394R4]) provide the compile-time introspection and metadata mechanisms needed to address these requirements.
 This proposal builds on those facilities to provide `std::to_string` overloads for enumerable scoped enumerations and an opt-in, annotation-driven `std::formatter` specialization.
 Both facilities support stringification by enumerator identifier, canonical-name selection, and handling of unenumerated values.
 The formatter additionally supports representations based on underlying integral values or type names, configurable defaults, and type qualification.
@@ -399,9 +404,14 @@ It also introduces the utility predicate `std::is_enumerated_value` in `<utility
 
 The core principle of the proposed design is to respect programmer intent, whether expressed or reasonably inferred.
 This sometimes means crafting a more complex structure behind a simple facade in order to facilitate that expression.
+The proposal favors general, parameterized interfaces that accommodate diverse use cases while avoiding unnecessary commitments to particular representations or implementation mechanisms.
+
 C++ is a multi-paradigm language with a broad base of users and a rich history of trusting those individuals to decide what is best for their projects rather than forcing one-size-fits-all policy decisions.
 (See [@D&E] section 4.2's rule: "Don't try to force people.")
-The proposal also strives to maintain both backward and forward compatibility with the evolution of the Standard.
+The design seeks to serve the broadest practical range of users without imposing constraints on those with more specialized requirements.
+
+Finally, the proposal strives to maintain both backward and forward compatibility with the evolution of the Standard.
+Toward this aim, the design takes care to minimize disruption to currently conforming programs and carves out natural extension points while facilities like UTF-8 formatting and attribute reflection mature.
 
 ## Naming and Interface Design
 
@@ -799,7 +809,7 @@ The proposed constrained `std::formatter` partial specialization is declared in 
 
 ### Opt-In and Default Representations
 
-The proposed `std::formatter<E, CharT>` specialization participates in overload resolution only when `E` is an enumeration type to which an annotation object of type `std::annotations::basic_formattable_with_default<...>` appertains.
+The proposed `std::formatter<E, CharT>` partial specialization is enabled only when `E` is an enumeration type to which an annotation object of a type specializing `std::annotations::basic_formattable_with_default<...>` appertains.
 If `E` is not so annotated, `std::formatter<E, CharT>` is disabled, leaving existing or user-defined specializations unaffected.
 
 When formatting a value `v` of type `E`:
@@ -977,11 +987,11 @@ int main() {
   }
 }
 ```
-
 # Implementation Experience
 
 _Describe existing implementations, compiler support, implementation experience, and testing._
 
+<!--
 ## Reference Implementation
 
 _Describe the reference implementation._
@@ -993,13 +1003,11 @@ _Describe compiler and library support._
 ## Testing
 
 _Describe the testing strategy and relevant test coverage._
-
-# Feature-Test Macro
-
-_Specify the proposed feature-test macro and its value._
+-->
 
 # Proposed Wording
 
+<!--
 _This section contains the proposed changes to the C++ working draft.
 
 Use markup tags like `[added text]{.add}`, `[removed text]{.rm}`, and `[removed text](added text){.sub}`._
@@ -1007,6 +1015,7 @@ Use markup tags like `[added text]{.add}`, `[removed text]{.rm}`, and `[removed 
 > Modify Section [general.description] as follows:
 >
 > The behavior of the function shall be modified to [support the new functionality]{.add} [throw an exception]{.rm}.
+-->
 
 ## Header Changes
 
