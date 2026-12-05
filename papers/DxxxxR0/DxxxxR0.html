@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="mpark/wg21" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <meta name="dcterms.date" content="2026-12-04" />
+  <meta name="dcterms.date" content="2026-12-05" />
   <title>Scoped Enumeration Stringification and Annotation-Driven
 Defaultable Formatting with C++26 Static Reflection</title>
   <style>
@@ -1586,7 +1586,7 @@ and
   </tr>
   <tr>
     <td>Date:</td>
-    <td>2026-12-04</td>
+    <td>2026-12-05</td>
   </tr>
   <tr>
     <td style="vertical-align:top">Project:</td>
@@ -1673,8 +1673,8 @@ Attributes</a></li>
 Name</a></li>
 <li><a href="#unified-syntax-vs.-separate-annotations" id="toc-unified-syntax-vs.-separate-annotations"><span class="toc-section-number">5.7.2</span> Unified Syntax vs. Separate
 Annotations</a></li>
-<li><a href="#annotation-class-template-vs.-separate-annotation-types" id="toc-annotation-class-template-vs.-separate-annotation-types"><span class="toc-section-number">5.7.3</span> Annotation Class Template
-vs. Separate Annotation Types</a></li>
+<li><a href="#annotation-class-template-vs.-separate-ordinary-annotation-types" id="toc-annotation-class-template-vs.-separate-ordinary-annotation-types"><span class="toc-section-number">5.7.3</span> Annotation Class Template
+vs. Separate Ordinary Annotation Types</a></li>
 <li><a href="#uniform-vs.-inferred-default-representation" id="toc-uniform-vs.-inferred-default-representation"><span class="toc-section-number">5.7.4</span> Uniform vs. Inferred Default
 Representation</a></li>
 <li><a href="#accessing-the-annotated-default-format-specification" id="toc-accessing-the-annotated-default-format-specification"><span class="toc-section-number">5.7.5</span> Accessing the Annotated Default
@@ -1683,39 +1683,47 @@ Format Specification</a></li>
 Syntax</a></li>
 <li><a href="#string-representation-of-unenumerated-values" id="toc-string-representation-of-unenumerated-values"><span class="toc-section-number">5.7.7</span> String Representation of
 Unenumerated Values</a></li>
-<li><a href="#rejecting-non-enumerable-types-at-formatter-instantiation" id="toc-rejecting-non-enumerable-types-at-formatter-instantiation"><span class="toc-section-number">5.7.8</span> Rejecting Non-Enumerable Types
+<li><a href="#spelling-unnamed-enumerations" id="toc-spelling-unnamed-enumerations"><span class="toc-section-number">5.7.8</span> Spelling Unnamed
+Enumerations</a></li>
+<li><a href="#rejecting-non-enumerable-types-at-formatter-instantiation" id="toc-rejecting-non-enumerable-types-at-formatter-instantiation"><span class="toc-section-number">5.7.9</span> Rejecting Non-Enumerable Types
 at <code class="sourceCode cpp">formatter</code> Instantiation</a></li>
 </ul></li>
 </ul></li>
 <li><a href="#proposal" id="toc-proposal"><span class="toc-section-number">6</span> Proposal</a>
 <ul>
 <li><a href="#overview-1" id="toc-overview-1"><span class="toc-section-number">6.1</span> Overview</a></li>
-<li><a href="#stdis_enumerated_value" id="toc-stdis_enumerated_value"><span class="toc-section-number">6.2</span>
+<li><a href="#exposition-only-vocabulary" id="toc-exposition-only-vocabulary"><span class="toc-section-number">6.2</span> Exposition-Only
+Vocabulary</a></li>
+<li><a href="#stdis_enumerated_value" id="toc-stdis_enumerated_value"><span class="toc-section-number">6.3</span>
 <code class="sourceCode cpp">std<span class="op">::</span>is_enumerated_value</code></a></li>
-<li><a href="#stdto_string" id="toc-stdto_string"><span class="toc-section-number">6.3</span>
+<li><a href="#stdto_string" id="toc-stdto_string"><span class="toc-section-number">6.4</span>
 <code class="sourceCode cpp">std<span class="op">::</span>to_string</code></a></li>
-<li><a href="#formatting-semantics" id="toc-formatting-semantics"><span class="toc-section-number">6.4</span> Formatting Semantics</a>
+<li><a href="#formatting-semantics" id="toc-formatting-semantics"><span class="toc-section-number">6.5</span> Formatting Semantics</a>
 <ul>
-<li><a href="#opt-in-and-default-representations" id="toc-opt-in-and-default-representations"><span class="toc-section-number">6.4.1</span> Opt-In and Default
+<li><a href="#opt-in-and-default-representations" id="toc-opt-in-and-default-representations"><span class="toc-section-number">6.5.1</span> Opt-In and Default
 Representations</a></li>
-<li><a href="#format-specification-grammar-and-parsing" id="toc-format-specification-grammar-and-parsing"><span class="toc-section-number">6.4.2</span> Format-Specification Grammar and
+<li><a href="#format-specification-grammar-and-parsing" id="toc-format-specification-grammar-and-parsing"><span class="toc-section-number">6.5.2</span> Format-Specification Grammar and
 Parsing</a></li>
-<li><a href="#representation-and-qualification-behavior" id="toc-representation-and-qualification-behavior"><span class="toc-section-number">6.4.3</span> Representation and Qualification
+<li><a href="#default-representation-and-qualification" id="toc-default-representation-and-qualification"><span class="toc-section-number">6.5.3</span> Default Representation and
+Qualification</a></li>
+<li><a href="#effective-format-specification" id="toc-effective-format-specification"><span class="toc-section-number">6.5.4</span> Effective Format
+Specification</a></li>
+<li><a href="#representation-and-qualification-behavior" id="toc-representation-and-qualification-behavior"><span class="toc-section-number">6.5.5</span> Representation and Qualification
 Behavior</a></li>
 </ul></li>
-<li><a href="#enumerator-aliases-1" id="toc-enumerator-aliases-1"><span class="toc-section-number">6.5</span> Enumerator Aliases</a></li>
-<li><a href="#annotations-1" id="toc-annotations-1"><span class="toc-section-number">6.6</span> Annotations</a>
+<li><a href="#enumerator-aliases-1" id="toc-enumerator-aliases-1"><span class="toc-section-number">6.6</span> Enumerator Aliases</a></li>
+<li><a href="#annotations-1" id="toc-annotations-1"><span class="toc-section-number">6.7</span> Annotations</a>
 <ul>
-<li><a href="#stdannotationscanonical" id="toc-stdannotationscanonical"><span class="toc-section-number">6.6.1</span>
+<li><a href="#stdannotationscanonical" id="toc-stdannotationscanonical"><span class="toc-section-number">6.7.1</span>
 <code class="sourceCode cpp">std<span class="op">::</span>annotations<span class="op">::</span>canonical</code></a></li>
-<li><a href="#stdannotationsbasic_formattable_with_default" id="toc-stdannotationsbasic_formattable_with_default"><span class="toc-section-number">6.6.2</span>
+<li><a href="#stdannotationsbasic_formattable_with_default" id="toc-stdannotationsbasic_formattable_with_default"><span class="toc-section-number">6.7.2</span>
 <code class="sourceCode cpp">std<span class="op">::</span>annotations<span class="op">::</span>basic_formattable_with_default</code></a></li>
-<li><a href="#stdannotationsformattable_with_default" id="toc-stdannotationsformattable_with_default"><span class="toc-section-number">6.6.3</span>
+<li><a href="#stdannotationsformattable_with_default" id="toc-stdannotationsformattable_with_default"><span class="toc-section-number">6.7.3</span>
 <code class="sourceCode cpp">std<span class="op">::</span>annotations<span class="op">::</span>formattable_with_default</code></a></li>
-<li><a href="#stdannotationsformattable" id="toc-stdannotationsformattable"><span class="toc-section-number">6.6.4</span>
+<li><a href="#stdannotationsformattable" id="toc-stdannotationsformattable"><span class="toc-section-number">6.7.4</span>
 <code class="sourceCode cpp">std<span class="op">::</span>annotations<span class="op">::</span>formattable</code></a></li>
 </ul></li>
-<li><a href="#examples-1" id="toc-examples-1"><span class="toc-section-number">6.7</span> Examples</a></li>
+<li><a href="#examples-1" id="toc-examples-1"><span class="toc-section-number">6.8</span> Examples</a></li>
 </ul></li>
 <li><a href="#implementation-experience" id="toc-implementation-experience"><span class="toc-section-number">7</span> Implementation Experience</a></li>
 <li><a href="#proposed-wording" id="toc-proposed-wording"><span class="toc-section-number">8</span> Proposed Wording</a>
@@ -2667,8 +2675,8 @@ for the type. An annotation-based facility cannot enforce such a choice,
 as users remain free to explicitly specialize
 <code class="sourceCode cpp">std<span class="op">::</span>formatter</code>
 for the type and format it as they wish.</p>
-<h3 data-number="5.7.3" id="annotation-class-template-vs.-separate-annotation-types"><span class="header-section-number">5.7.3</span> Annotation Class Template
-vs. Separate Annotation Types<a href="#annotation-class-template-vs.-separate-annotation-types" class="self-link"></a></h3>
+<h3 data-number="5.7.3" id="annotation-class-template-vs.-separate-ordinary-annotation-types"><span class="header-section-number">5.7.3</span> Annotation Class Template
+vs. Separate Ordinary Annotation Types<a href="#annotation-class-template-vs.-separate-ordinary-annotation-types" class="self-link"></a></h3>
 <p>The initial draft of the reference implementation had
 <code class="sourceCode cpp">formattable_with_default</code> and
 <code class="sourceCode cpp">formattable</code> annotations. When
@@ -2680,10 +2688,10 @@ definitions of the two classes are, aside from identifier names,
 identical. In addition to duplicating the definitions, the
 <code class="sourceCode cpp">formatter</code> specialization had to
 replicate its annotation detection for both annotation types. The
-straightforward solution was to make the representation character type a
-template parameter that distinguishes the representation families and
-unify the definitions into a single class template. When exploring
-options for supporting
+straightforward solution to this was to make the representation
+character type a template parameter that distinguishes the
+representation families and unify the definitions into a single class
+template. When exploring options for supporting
 non-<code class="sourceCode cpp"><span class="dt">char</span></code>-based
 format specification strings, adding the format specification character
 type as a template parameter and connecting it with the character type
@@ -2926,7 +2934,21 @@ proposed here provides that functionality:</p>
 </tbody>
 </table>
 </div>
-<h3 data-number="5.7.8" id="rejecting-non-enumerable-types-at-formatter-instantiation"><span class="header-section-number">5.7.8</span> Rejecting Non-Enumerable
+<h3 data-number="5.7.8" id="spelling-unnamed-enumerations"><span class="header-section-number">5.7.8</span> Spelling Unnamed
+Enumerations<a href="#spelling-unnamed-enumerations" class="self-link"></a></h3>
+<p>An alternative design would reject format specifications requesting
+<em>type</em> representation or type-qualification for values of unnamed
+enumeration types. For example,
+<code class="sourceCode cpp"><span class="kw">enum</span> <span class="op">{</span> buffer_size <span class="op">=</span> <span class="dv">256</span> <span class="op">};</span></code>
+defines an enumeration type with no identifier for the type itself.
+Instead, the proposed formatting semantics fall back to
+<code class="sourceCode cpp">std<span class="op">::</span>meta<span class="op">::</span>display_string_of</code>
+to obtain a display representation of the type in this case. Because the
+spelling of an unnamed enumeration is inherently
+implementation-dependent, using the implementation’s string
+representation is preferable to making otherwise valid formatting
+requests ill-formed.</p>
+<h3 data-number="5.7.9" id="rejecting-non-enumerable-types-at-formatter-instantiation"><span class="header-section-number">5.7.9</span> Rejecting Non-Enumerable
 Types at <code class="sourceCode cpp">formatter</code> Instantiation<a href="#rejecting-non-enumerable-types-at-formatter-instantiation" class="self-link"></a></h3>
 <p>The
 <code class="sourceCode cpp">std<span class="op">::</span>formatter</code>
@@ -2963,27 +2985,38 @@ standard format specifications. An annotation object allows users to
 specify default representations and format specifications on a per-type
 basis, while preserving the flexibility of call-site formatting
 overrides.</p>
-<h2 data-number="6.2" id="stdis_enumerated_value"><span class="header-section-number">6.2</span>
+<h2 data-number="6.2" id="exposition-only-vocabulary"><span class="header-section-number">6.2</span> Exposition-Only Vocabulary<a href="#exposition-only-vocabulary" class="self-link"></a></h2>
+<p>The following exposition-only concepts are used in the declarations
+of the proposed facilities:</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="kw">concept</span> <em>enumeration</em> <span class="op">=</span> std<span class="op">::</span>meta<span class="op">::</span>is_enum_type<span class="op">(^^</span>T<span class="op">);</span> <span class="co">//exposition only</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="kw">concept</span> <em>enumerable-enum</em> <span class="op">=</span> <em>enumeration</em><span class="op">&lt;</span>T<span class="op">&gt;</span> <span class="op">&amp;&amp;</span> std<span class="op">::</span>meta<span class="op">::</span>is_enumerable_type<span class="op">(^^</span>T<span class="op">);</span> <span class="co">//exposition only</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="kw">concept</span> <em>enumerable-scoped-enum</em> <span class="op">=</span> <em>enumerable-enum</em><span class="op">&lt;</span>T<span class="op">&gt;</span> <span class="op">&amp;&amp;</span> std<span class="op">::</span>meta<span class="op">::</span>is_scoped_enum_type<span class="op">(^^</span>T<span class="op">);</span> <span class="co">//exposition only</span></span></code></pre></div>
+<h2 data-number="6.3" id="stdis_enumerated_value"><span class="header-section-number">6.3</span>
 <code class="sourceCode cpp">std<span class="op">::</span>is_enumerated_value</code><a href="#stdis_enumerated_value" class="self-link"></a></h2>
 <p><em>In
 <code class="sourceCode cpp"><span class="op">&lt;</span>utility<span class="op">&gt;</span></code></em></p>
-<div class="sourceCode" id="cb20"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="kw">namespace</span> std <span class="op">{</span></span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">template</span><span class="op">&lt;</span><em>enumerable-enum</em> E<span class="op">&gt;</span></span>
-<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">constexpr</span> <span class="dt">bool</span> is_enumerated_value<span class="op">(</span>E value<span class="op">)</span> <span class="kw">noexcept</span><span class="op">;</span></span>
-<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="kw">namespace</span> std <span class="op">{</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">template</span><span class="op">&lt;</span><em>enumerable-enum</em> E<span class="op">&gt;</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">constexpr</span> <span class="dt">bool</span> is_enumerated_value<span class="op">(</span>E value<span class="op">)</span> <span class="kw">noexcept</span><span class="op">;</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p>Returns
 <code class="sourceCode cpp"><span class="kw">true</span></code> if and
 only if <code class="sourceCode cpp">value</code> has the same value as
 at least one enumerator reflected in
 <code class="sourceCode cpp">std<span class="op">::</span>meta<span class="op">::</span>enumerators_of<span class="op">(^^</span>E<span class="op">)</span></code>.</p>
-<h2 data-number="6.3" id="stdto_string"><span class="header-section-number">6.3</span>
+<h2 data-number="6.4" id="stdto_string"><span class="header-section-number">6.4</span>
 <code class="sourceCode cpp">std<span class="op">::</span>to_string</code><a href="#stdto_string" class="self-link"></a></h2>
 <p><em>In
 <code class="sourceCode cpp"><span class="op">&lt;</span>string<span class="op">&gt;</span></code></em></p>
-<div class="sourceCode" id="cb21"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="kw">namespace</span> std <span class="op">{</span></span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">template</span><span class="op">&lt;</span><em>enumerable-scoped-enum</em> E<span class="op">&gt;</span></span>
-<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>    std<span class="op">::</span>string to_string<span class="op">(</span>E value<span class="op">);</span></span>
-<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb22"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="kw">namespace</span> std <span class="op">{</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">template</span><span class="op">&lt;</span><em>enumerable-scoped-enum</em> E<span class="op">&gt;</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>    std<span class="op">::</span>string to_string<span class="op">(</span>E value<span class="op">);</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p>Returns a
 <code class="sourceCode cpp">std<span class="op">::</span>string</code>
 containing the textual representation of
@@ -3007,76 +3040,33 @@ constraint, so existing calls that rely on implicit conversion to the
 underlying type continue to behave as specified today. Calls with
 non-enumerable scoped enumeration arguments fail constraint satisfaction
 and overload resolution, making those calls ill-formed.</p>
-<h2 data-number="6.4" id="formatting-semantics"><span class="header-section-number">6.4</span> Formatting Semantics<a href="#formatting-semantics" class="self-link"></a></h2>
+<h2 data-number="6.5" id="formatting-semantics"><span class="header-section-number">6.5</span> Formatting Semantics<a href="#formatting-semantics" class="self-link"></a></h2>
 <p>The proposed constrained
 <code class="sourceCode cpp">std<span class="op">::</span>formatter</code>
 partial specialization is declared in
 <code class="sourceCode cpp"><span class="op">&lt;</span>format<span class="op">&gt;</span></code>.</p>
-<h3 data-number="6.4.1" id="opt-in-and-default-representations"><span class="header-section-number">6.4.1</span> Opt-In and Default
+<h3 data-number="6.5.1" id="opt-in-and-default-representations"><span class="header-section-number">6.5.1</span> Opt-In and Default
 Representations<a href="#opt-in-and-default-representations" class="self-link"></a></h3>
 <p>The proposed
 <code class="sourceCode cpp">std<span class="op">::</span>formatter<span class="op">&lt;</span>E<span class="op">,</span> CharT<span class="op">&gt;</span></code>
 partial specialization is enabled only when
-<code class="sourceCode cpp">E</code> is an enumeration type to which an
+<code class="sourceCode cpp">E</code> satisfies
+<code class="sourceCode cpp"><em>enumeration</em></code> and an
 annotation object of a type specializing
 <code class="sourceCode cpp">std<span class="op">::</span>annotations<span class="op">::</span>basic_formattable_with_default<span class="op">&lt;...&gt;</span></code>
-appertains. If <code class="sourceCode cpp">E</code> is not so
-annotated,
-<code class="sourceCode cpp">std<span class="op">::</span>formatter<span class="op">&lt;</span>E<span class="op">,</span> CharT<span class="op">&gt;</span></code>
-is disabled, leaving existing or user-defined specializations
-unaffected.</p>
-<p>When formatting a value <code class="sourceCode cpp">v</code> of type
-<code class="sourceCode cpp">E</code>:</p>
-<ul>
-<li><strong>Single applicable annotation</strong>: If more than one
-annotation of a type specializing
+with its <code class="sourceCode cpp">FormatSpecifierCharT</code>
+matching <code class="sourceCode cpp">CharT</code> appertains to
+<code class="sourceCode cpp">E</code>. If no such annotation object
+appertains to <code class="sourceCode cpp">E</code>, the specialization
+is disabled, leaving existing and user-defined specializations
+unaffected. If more than one annotation of types specializing
 <code class="sourceCode cpp">std<span class="op">::</span>basic_formattable_with_default</code>
 with <code class="sourceCode cpp">FormatSpecifierCharT</code> matching
 <code class="sourceCode cpp">CharT</code> appertains to
-<code class="sourceCode cpp">E</code>, the instantiation of
-<code class="sourceCode cpp">std<span class="op">::</span>formatter<span class="op">&lt;</span>E<span class="op">,</span> CharT<span class="op">&gt;</span></code>
-is ill-formed.</li>
-<li><strong>Effective default representation:</strong> The (possibly
-empty) default format specification in the annotation object
-appertaining to <code class="sourceCode cpp">E</code> supplies the
-default representation (and any default format specifier). If the
-default format specification is empty, the default representation is
-<em>string</em>
-(<code class="sourceCode cpp"><span class="ch">&#39;s&#39;</span></code>).</li>
-<li><strong>Smart default qualification:</strong>
-<ul>
-<li>When formatting using the <em>string</em> representation:
-<ul>
-<li>If
-<code class="sourceCode cpp">std<span class="op">::</span>is_enumerated_value<span class="op">(</span>v<span class="op">)</span></code>
-is <code class="sourceCode cpp"><span class="kw">true</span></code>, the
-default qualification is <em>unqualified</em>
-(<code class="sourceCode cpp"><span class="ch">&#39;u&#39;</span></code>).</li>
-<li>If
-<code class="sourceCode cpp">std<span class="op">::</span>is_enumerated_value<span class="op">(</span>v<span class="op">)</span></code>
-is <code class="sourceCode cpp"><span class="kw">false</span></code>,
-the default qualification is <em>qualified</em>
-(<code class="sourceCode cpp"><span class="ch">&#39;q&#39;</span></code>).</li>
-<li>These rules restate the rules in <a href="#stdto_string"><code class="sourceCode cpp">std<span class="op">::</span>to_string</code></a>,
-so the formatter under default qualification must produce the same
-result as formatting the result of
-<code class="sourceCode cpp">std<span class="op">::</span>to_string<span class="op">(</span>v<span class="op">)</span></code>.
-For unscoped enumerations, this result is equivalent to formatting the
-result of
-<code class="sourceCode cpp">std<span class="op">::</span>to_string</code>
-for the same value, were the enumeration scoped.</li>
-</ul></li>
-<li>When formatting using the <em>integer</em> representation
-(<code class="sourceCode cpp"><span class="ch">&#39;i&#39;</span></code>),
-the default qualification is <em>unqualified</em>
-(<code class="sourceCode cpp"><span class="ch">&#39;u&#39;</span></code>).</li>
-<li>When formatting using the <em>type</em> representation
-(<code class="sourceCode cpp"><span class="ch">&#39;t&#39;</span></code>),
-qualification does not apply because the output is the enumeration
-type’s identifier itself.</li>
-</ul></li>
-</ul>
-<h3 data-number="6.4.2" id="format-specification-grammar-and-parsing"><span class="header-section-number">6.4.2</span> Format-Specification Grammar
+<code class="sourceCode cpp">E</code>, the instantiation of the
+specialization is ill-formed, regardless of the types of the
+<code class="sourceCode cpp">RepresentationCharT</code>s.</p>
+<h3 data-number="6.5.2" id="format-specification-grammar-and-parsing"><span class="header-section-number">6.5.2</span> Format-Specification Grammar
 and Parsing<a href="#format-specification-grammar-and-parsing" class="self-link"></a></h3>
 <p>The format specification for an annotated enumeration is parsed by
 <code class="sourceCode cpp">formatter<span class="op">::</span>parse</code>
@@ -3089,9 +3079,23 @@ according to:</p>
 enum-part      = representation , [ qualification ] ;
 representation = &quot;s&quot; | &quot;i&quot; | &quot;t&quot; ;
 qualification  = &quot;q&quot; | &quot;u&quot; ;</code></pre>
+<p>The <em>representation</em> character specifies the representation
+used for the enumeration value: <strong><em>string</em></strong>
+(<code class="sourceCode cpp"><span class="ch">&#39;s&#39;</span></code>),
+<strong><em>integer</em></strong>
+(<code class="sourceCode cpp"><span class="ch">&#39;i&#39;</span></code>),
+or <strong><em>type</em></strong>
+(<code class="sourceCode cpp"><span class="ch">&#39;t&#39;</span></code>).
+The optional <em>qualification</em> character specifies whether the
+representation is <strong><em>type-qualified</em></strong>
+(<code class="sourceCode cpp"><span class="ch">&#39;q&#39;</span></code>)
+or <strong><em>unqualified</em></strong>
+(<code class="sourceCode cpp"><span class="ch">&#39;u&#39;</span></code>).
+A <em>qualification</em> character <strong>shall not</strong> be
+specified with the <em>type</em> representation.</p>
 <p>As a <em>std-format-spec</em> may be an empty sequence, it is not
 redundantly marked as optional.</p>
-<p>Parsing rules and edge cases are as follows:</p>
+<p>The following rules apply when parsing:</p>
 <ul>
 <li><strong>Empty or omitted specification
 (<code class="sourceCode cpp"><span class="op">{}</span></code> or
@@ -3129,7 +3133,54 @@ or
 <code class="sourceCode cpp"><span class="ch">&#39;t&#39;</span></code>
 remains valid for non-enumerable types.</li>
 </ul>
-<h3 data-number="6.4.3" id="representation-and-qualification-behavior"><span class="header-section-number">6.4.3</span> Representation and
+<h3 data-number="6.5.3" id="default-representation-and-qualification"><span class="header-section-number">6.5.3</span> Default Representation and
+Qualification<a href="#default-representation-and-qualification" class="self-link"></a></h3>
+<p>When formatting a value <code class="sourceCode cpp">v</code> of type
+<code class="sourceCode cpp">E</code>:</p>
+<ul>
+<li><strong>Effective default representation:</strong> The (possibly
+empty) default format specification supplied by the annotation object
+appertaining to <code class="sourceCode cpp">E</code> determines the
+default representation (and any default format specifier). If the
+default format specification is empty, the default representation is
+<em>string</em>
+(<code class="sourceCode cpp"><span class="ch">&#39;s&#39;</span></code>).</li>
+<li><strong>Smart default qualification:</strong>
+<ul>
+<li>When formatting using the <em>string</em> representation:
+<ul>
+<li>If
+<code class="sourceCode cpp">std<span class="op">::</span>is_enumerated_value<span class="op">(</span>v<span class="op">)</span></code>
+is <code class="sourceCode cpp"><span class="kw">true</span></code>, the
+default qualification is <em>unqualified</em>
+(<code class="sourceCode cpp"><span class="ch">&#39;u&#39;</span></code>).</li>
+<li>If
+<code class="sourceCode cpp">std<span class="op">::</span>is_enumerated_value<span class="op">(</span>v<span class="op">)</span></code>
+is <code class="sourceCode cpp"><span class="kw">false</span></code>,
+the default qualification is <em>qualified</em>
+(<code class="sourceCode cpp"><span class="ch">&#39;q&#39;</span></code>).</li>
+<li>These rules restate the rules in <a href="#stdto_string"><code class="sourceCode cpp">std<span class="op">::</span>to_string</code></a>,
+so the formatter under default qualification must produce the same
+result as formatting the result of
+<code class="sourceCode cpp">std<span class="op">::</span>to_string<span class="op">(</span>v<span class="op">)</span></code>.
+For unscoped enumerations, this result is equivalent to formatting the
+result of
+<code class="sourceCode cpp">std<span class="op">::</span>to_string</code>
+for the same value, were the enumeration scoped.</li>
+</ul></li>
+<li>When formatting using the <em>integer</em> representation
+(<code class="sourceCode cpp"><span class="ch">&#39;i&#39;</span></code>),
+the default qualification is <em>unqualified</em>
+(<code class="sourceCode cpp"><span class="ch">&#39;u&#39;</span></code>).</li>
+<li>When formatting using the <em>type</em> representation
+(<code class="sourceCode cpp"><span class="ch">&#39;t&#39;</span></code>),
+qualification does not apply because the output is the enumeration
+type’s identifier itself.</li>
+</ul></li>
+</ul>
+<h3 data-number="6.5.4" id="effective-format-specification"><span class="header-section-number">6.5.4</span> Effective Format
+Specification<a href="#effective-format-specification" class="self-link"></a></h3>
+<h3 data-number="6.5.5" id="representation-and-qualification-behavior"><span class="header-section-number">6.5.5</span> Representation and
 Qualification Behavior<a href="#representation-and-qualification-behavior" class="self-link"></a></h3>
 <p>When formatting a value <code class="sourceCode cpp">v</code> of type
 <code class="sourceCode cpp">E</code>:</p>
@@ -3180,9 +3231,12 @@ formatting the underlying value and is not affected by the
 using
 <code class="sourceCode cpp">std<span class="op">::</span>formatter<span class="op">&lt;</span>std<span class="op">::</span>basic_string_view<span class="op">&lt;</span>CharT<span class="op">&gt;,</span> CharT<span class="op">&gt;</span></code>
 with any provided <em>std-format-spec</em>.</li>
+<li>If a qualification character is specified,
+<code class="sourceCode cpp">parse</code> throws
+<code class="sourceCode cpp">std<span class="op">::</span>format_error</code>.</li>
 </ul></li>
 </ul>
-<h2 data-number="6.5" id="enumerator-aliases-1"><span class="header-section-number">6.5</span> Enumerator Aliases<a href="#enumerator-aliases-1" class="self-link"></a></h2>
+<h2 data-number="6.6" id="enumerator-aliases-1"><span class="header-section-number">6.6</span> Enumerator Aliases<a href="#enumerator-aliases-1" class="self-link"></a></h2>
 <p>When multiple enumerators of <code class="sourceCode cpp">E</code>
 have the same underlying value,
 <code class="sourceCode cpp">std<span class="op">::</span>to_string</code>
@@ -3204,23 +3258,23 @@ enumerators are annotated with
 <code class="sourceCode cpp">std<span class="op">::</span>annotations<span class="op">::</span>canonical</code>
 for the same value, declaration order breaks the tie
 deterministically.</p>
-<h2 data-number="6.6" id="annotations-1"><span class="header-section-number">6.6</span> Annotations<a href="#annotations-1" class="self-link"></a></h2>
+<h2 data-number="6.7" id="annotations-1"><span class="header-section-number">6.7</span> Annotations<a href="#annotations-1" class="self-link"></a></h2>
 <p>All proposed annotations are declared in the header
 <code class="sourceCode cpp"><span class="op">&lt;</span>annotations<span class="op">&gt;</span></code>
 within the inline namespace
 <code class="sourceCode cpp">std<span class="op">::</span>annotations</code>.</p>
-<h3 data-number="6.6.1" id="stdannotationscanonical"><span class="header-section-number">6.6.1</span>
+<h3 data-number="6.7.1" id="stdannotationscanonical"><span class="header-section-number">6.7.1</span>
 <code class="sourceCode cpp">std<span class="op">::</span>annotations<span class="op">::</span>canonical</code><a href="#stdannotationscanonical" class="self-link"></a></h3>
-<p>An annotation object used by <a href="#enumerator-aliases">Enumerator
-Aliases</a> to designate an enumerator declaration as belonging to the
-<em>canonical</em> tier when multiple enumerators may share an
-underlying value.</p>
-<div class="sourceCode" id="cb22"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="kw">namespace</span> std<span class="op">::</span><span class="kw">inline</span> annotations <span class="op">{</span></span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> <em>canonical-annotation</em> <span class="op">{};</span> <span class="co">//exposition only</span></span>
-<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">inline</span> <span class="kw">constexpr</span> <em>canonical-annotation</em> canonical<span class="op">{};</span></span>
-<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<h3 data-number="6.6.2" id="stdannotationsbasic_formattable_with_default"><span class="header-section-number">6.6.2</span>
+<p>An annotation object that appertains to an enumerator declaration and
+designates it as belonging to the <em>canonical</em> tier for <a href="#enumerator-aliases">Enumerator Aliases</a>, which determines the
+preferred identifier when multiple enumerators share an underlying
+value.</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="kw">namespace</span> std<span class="op">::</span><span class="kw">inline</span> annotations <span class="op">{</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> <em>canonical-annotation</em> <span class="op">{};</span> <span class="co">//exposition only</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">inline</span> <span class="kw">constexpr</span> <em>canonical-annotation</em> canonical<span class="op">{};</span></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<h3 data-number="6.7.2" id="stdannotationsbasic_formattable_with_default"><span class="header-section-number">6.7.2</span>
 <code class="sourceCode cpp">std<span class="op">::</span>annotations<span class="op">::</span>basic_formattable_with_default</code><a href="#stdannotationsbasic_formattable_with_default" class="self-link"></a></h3>
 <p>This class template, parameterized by the representation character
 type <code class="sourceCode cpp">RepresentationCharT</code> and format
@@ -3242,87 +3296,87 @@ layout equivalent to that of
 <code class="sourceCode cpp">std<span class="op">::</span>basic_string_view<span class="op">&lt;</span>FormatSpecifierCharT<span class="op">&gt;</span></code>
 to anticipate such a change. (See <a href="#structural-types">Structural
 Types</a>.)</em></p>
-<div class="sourceCode" id="cb23"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="kw">namespace</span> std<span class="op">::</span><span class="kw">inline</span> annotations <span class="op">{</span></span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">template</span><span class="op">&lt;</span><span class="kw">typename</span> RepresentationCharT<span class="op">,</span> <span class="kw">typename</span> FormatSpecifierCharT <span class="op">=</span> <span class="dt">char</span><span class="op">&gt;</span></span>
-<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> basic_formattable_with_default <span class="op">{</span></span>
-<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>        <span class="kw">template</span><span class="op">&lt;</span>std<span class="op">::</span><span class="dt">size_t</span> N<span class="op">&gt;</span></span>
-<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>        <span class="kw">consteval</span> <span class="kw">explicit</span> basic_formattable_with_default<span class="op">(</span><span class="kw">const</span> FormatSpecifierCharT<span class="op">(&amp;</span>format_spec<span class="op">)[</span>N<span class="op">]);</span></span>
-<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>        <span class="kw">consteval</span> basic_formattable_with_default<span class="op">();</span></span>
-<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>        <span class="kw">constexpr</span> <span class="kw">explicit</span><span class="op">(</span><span class="kw">false</span><span class="op">)</span> <span class="kw">operator</span> std<span class="op">::</span>basic_string_view<span class="op">&lt;</span>FormatSpecifierCharT<span class="op">&gt;()</span> <span class="kw">const</span> <span class="kw">noexcept</span><span class="op">;</span></span>
-<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>        <span class="kw">friend</span> <span class="kw">constexpr</span> <span class="dt">bool</span> <span class="kw">operator</span><span class="op">==(</span><span class="kw">const</span> basic_formattable_with_default<span class="op">&amp;</span> lhs<span class="op">,</span> <span class="kw">const</span> basic_formattable_with_default<span class="op">&amp;</span> rhs<span class="op">)</span> <span class="kw">noexcept</span><span class="op">;</span></span>
-<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">};</span></span>
-<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb24"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="kw">namespace</span> std<span class="op">::</span><span class="kw">inline</span> annotations <span class="op">{</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">template</span><span class="op">&lt;</span><span class="kw">typename</span> RepresentationCharT<span class="op">,</span> <span class="kw">typename</span> FormatSpecifierCharT <span class="op">=</span> <span class="dt">char</span><span class="op">&gt;</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> basic_formattable_with_default <span class="op">{</span></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>        <span class="kw">template</span><span class="op">&lt;</span>std<span class="op">::</span><span class="dt">size_t</span> N<span class="op">&gt;</span></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>        <span class="kw">consteval</span> <span class="kw">explicit</span> basic_formattable_with_default<span class="op">(</span><span class="kw">const</span> FormatSpecifierCharT<span class="op">(&amp;</span>format_spec<span class="op">)[</span>N<span class="op">]);</span></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>        <span class="kw">consteval</span> basic_formattable_with_default<span class="op">();</span></span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>        <span class="kw">constexpr</span> <span class="kw">explicit</span><span class="op">(</span><span class="kw">false</span><span class="op">)</span> <span class="kw">operator</span> std<span class="op">::</span>basic_string_view<span class="op">&lt;</span>FormatSpecifierCharT<span class="op">&gt;()</span> <span class="kw">const</span> <span class="kw">noexcept</span><span class="op">;</span></span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>        <span class="kw">friend</span> <span class="kw">constexpr</span> <span class="dt">bool</span> <span class="kw">operator</span><span class="op">==(</span><span class="kw">const</span> basic_formattable_with_default<span class="op">&amp;</span> lhs<span class="op">,</span> <span class="kw">const</span> basic_formattable_with_default<span class="op">&amp;</span> rhs<span class="op">)</span> <span class="kw">noexcept</span><span class="op">;</span></span>
+<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">};</span></span>
+<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p>The constructor taking a format specification character array calls
 <code class="sourceCode cpp">std<span class="op">::</span>define_static_string</code>
 to obtain a pointer to a static-storage character sequence containing
 the format specification. The conversion operator returns a
 <code class="sourceCode cpp">std<span class="op">::</span>basic_string_view<span class="op">&lt;</span>FormatSpecifierCharT<span class="op">&gt;</span></code>
 referring to that static-storage character sequence.</p>
-<h3 data-number="6.6.3" id="stdannotationsformattable_with_default"><span class="header-section-number">6.6.3</span>
+<h3 data-number="6.7.3" id="stdannotationsformattable_with_default"><span class="header-section-number">6.7.3</span>
 <code class="sourceCode cpp">std<span class="op">::</span>annotations<span class="op">::</span>formattable_with_default</code><a href="#stdannotationsformattable_with_default" class="self-link"></a></h3>
 <p>Convenience alias template for
 <code class="sourceCode cpp"><span class="dt">char</span></code>-based
 formatting defaults:</p>
-<div class="sourceCode" id="cb24"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="kw">namespace</span> std<span class="op">::</span><span class="kw">inline</span> annotations <span class="op">{</span></span>
-<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">template</span><span class="op">&lt;</span><span class="kw">typename</span> FormatSpecifierCharT <span class="op">=</span> <span class="dt">char</span><span class="op">&gt;</span></span>
-<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">using</span> formattable_with_default <span class="op">=</span> basic_formattable_with_default<span class="op">&lt;</span><span class="dt">char</span><span class="op">,</span> FormatSpecifierCharT<span class="op">&gt;;</span></span>
-<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<h3 data-number="6.6.4" id="stdannotationsformattable"><span class="header-section-number">6.6.4</span>
+<div class="sourceCode" id="cb25"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="kw">namespace</span> std<span class="op">::</span><span class="kw">inline</span> annotations <span class="op">{</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">template</span><span class="op">&lt;</span><span class="kw">typename</span> FormatSpecifierCharT <span class="op">=</span> <span class="dt">char</span><span class="op">&gt;</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">using</span> formattable_with_default <span class="op">=</span> basic_formattable_with_default<span class="op">&lt;</span><span class="dt">char</span><span class="op">,</span> FormatSpecifierCharT<span class="op">&gt;;</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<h3 data-number="6.7.4" id="stdannotationsformattable"><span class="header-section-number">6.7.4</span>
 <code class="sourceCode cpp">std<span class="op">::</span>annotations<span class="op">::</span>formattable</code><a href="#stdannotationsformattable" class="self-link"></a></h3>
 <p>A default-constructed annotation object enabling
 <code class="sourceCode cpp">std<span class="op">::</span>formatter</code>
 support with default string representation and no pre-configured format
 specifier:</p>
-<div class="sourceCode" id="cb25"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="kw">namespace</span> std<span class="op">::</span><span class="kw">inline</span> annotations <span class="op">{</span></span>
-<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">inline</span> <span class="kw">constexpr</span> formattable_with_default<span class="op">&lt;</span><span class="dt">char</span><span class="op">&gt;</span> formattable<span class="op">{};</span></span>
-<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<h2 data-number="6.7" id="examples-1"><span class="header-section-number">6.7</span> Examples<a href="#examples-1" class="self-link"></a></h2>
-<div class="sourceCode" id="cb26"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> std<span class="op">;</span></span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> <span class="kw">class</span> <span class="op">[[=</span><span class="at">std</span><span class="op">::</span><span class="at">formattable</span><span class="op">]]</span> http_status <span class="op">:</span> std<span class="op">::</span><span class="dt">int32_t</span> <span class="op">{</span></span>
-<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>  ok                              <span class="op">=</span> <span class="dv">200</span><span class="op">,</span></span>
-<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>  created                         <span class="op">=</span> <span class="dv">201</span><span class="op">,</span></span>
-<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>  bad_syntax                      <span class="op">=</span> <span class="dv">400</span><span class="op">,</span></span>
-<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>  bad_request <span class="op">[[=</span><span class="at">std</span><span class="op">::</span><span class="at">canonical</span><span class="op">]]</span> <span class="op">=</span> <span class="dv">400</span><span class="op">,</span></span>
-<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>  <span class="co">//...</span></span>
-<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
-<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a><span class="kw">inline</span> <span class="kw">constexpr</span> std<span class="op">::</span>formattable_with_default hex_code<span class="op">{</span><span class="st">&quot;i:#06x&quot;</span><span class="op">};</span></span>
-<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> <span class="kw">class</span> <span class="op">[[=</span><span class="at">hex_code</span><span class="op">]]</span> register_mask <span class="op">:</span> std<span class="op">::</span><span class="dt">uint16_t</span> <span class="op">{</span></span>
-<span id="cb26-14"><a href="#cb26-14" aria-hidden="true" tabindex="-1"></a>  enable  <span class="op">=</span> <span class="bn">0x0001</span><span class="op">,</span></span>
-<span id="cb26-15"><a href="#cb26-15" aria-hidden="true" tabindex="-1"></a>  irq_en  <span class="op">=</span> <span class="bn">0x0002</span><span class="op">,</span></span>
-<span id="cb26-16"><a href="#cb26-16" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
-<span id="cb26-17"><a href="#cb26-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb26-18"><a href="#cb26-18" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb26-19"><a href="#cb26-19" aria-hidden="true" tabindex="-1"></a>  <span class="kw">auto</span> status       <span class="op">=</span> http_status<span class="op">{</span><span class="dv">400</span><span class="op">};</span></span>
-<span id="cb26-20"><a href="#cb26-20" aria-hidden="true" tabindex="-1"></a>  <span class="kw">auto</span> unenumerated <span class="op">=</span> http_status<span class="op">{</span><span class="dv">999</span><span class="op">};</span></span>
-<span id="cb26-21"><a href="#cb26-21" aria-hidden="true" tabindex="-1"></a>  <span class="kw">auto</span> rm           <span class="op">=</span> register_mask<span class="op">::</span>enable<span class="op">;</span></span>
-<span id="cb26-22"><a href="#cb26-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb26-23"><a href="#cb26-23" aria-hidden="true" tabindex="-1"></a>  <span class="co">//std::to_string on scoped enum (uses canonical alias for 400)</span></span>
-<span id="cb26-24"><a href="#cb26-24" aria-hidden="true" tabindex="-1"></a>  std<span class="op">::</span>println<span class="op">(</span><span class="st">&quot;</span><span class="sc">{}</span><span class="st">&quot;</span><span class="op">,</span> std<span class="op">::</span>to_string<span class="op">(</span>http_status<span class="op">::</span>bad_syntax<span class="op">));</span> <span class="co">//&quot;bad_request&quot;</span></span>
-<span id="cb26-25"><a href="#cb26-25" aria-hidden="true" tabindex="-1"></a>  std<span class="op">::</span>println<span class="op">(</span><span class="st">&quot;</span><span class="sc">{}</span><span class="st">&quot;</span><span class="op">,</span> std<span class="op">::</span>to_string<span class="op">(</span>unenumerated<span class="op">));</span>            <span class="co">//&quot;http_status::999&quot;</span></span>
-<span id="cb26-26"><a href="#cb26-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb26-27"><a href="#cb26-27" aria-hidden="true" tabindex="-1"></a>  <span class="co">//std::formatter with default string, explicit qualification, and inner spec</span></span>
-<span id="cb26-28"><a href="#cb26-28" aria-hidden="true" tabindex="-1"></a>  std<span class="op">::</span>println<span class="op">(</span><span class="st">&quot;</span><span class="sc">{}</span><span class="st">&quot;</span><span class="op">,</span> status<span class="op">);</span>          <span class="co">//&quot;bad_request&quot;</span></span>
-<span id="cb26-29"><a href="#cb26-29" aria-hidden="true" tabindex="-1"></a>  std<span class="op">::</span>println<span class="op">(</span><span class="st">&quot;{:sq}&quot;</span><span class="op">,</span> status<span class="op">);</span>       <span class="co">//&quot;http_status::bad_request&quot;</span></span>
-<span id="cb26-30"><a href="#cb26-30" aria-hidden="true" tabindex="-1"></a>  std<span class="op">::</span>println<span class="op">(</span><span class="st">&quot;{:s:&gt;15}&quot;</span><span class="op">,</span> status<span class="op">);</span>    <span class="co">//&quot;    bad_request&quot;</span></span>
-<span id="cb26-31"><a href="#cb26-31" aria-hidden="true" tabindex="-1"></a>  std<span class="op">::</span>println<span class="op">(</span><span class="st">&quot;</span><span class="sc">{}</span><span class="st">&quot;</span><span class="op">,</span> unenumerated<span class="op">);</span>    <span class="co">//&quot;http_status::999&quot;</span></span>
-<span id="cb26-32"><a href="#cb26-32" aria-hidden="true" tabindex="-1"></a>  std<span class="op">::</span>println<span class="op">(</span><span class="st">&quot;{:su}&quot;</span><span class="op">,</span> unenumerated<span class="op">);</span> <span class="co">//&quot;999&quot;</span></span>
-<span id="cb26-33"><a href="#cb26-33" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb26-34"><a href="#cb26-34" aria-hidden="true" tabindex="-1"></a>  <span class="co">//Per-type default (&quot;i:#06x&quot;) with call-site override</span></span>
-<span id="cb26-35"><a href="#cb26-35" aria-hidden="true" tabindex="-1"></a>  std<span class="op">::</span>println<span class="op">(</span><span class="st">&quot;</span><span class="sc">{}</span><span class="st">&quot;</span><span class="op">,</span> rm<span class="op">);</span>           <span class="co">//&quot;0x0001&quot;</span></span>
-<span id="cb26-36"><a href="#cb26-36" aria-hidden="true" tabindex="-1"></a>  std<span class="op">::</span>println<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:s}</span><span class="st">&quot;</span><span class="op">,</span> rm<span class="op">);</span>         <span class="co">//&quot;enable&quot;</span></span>
-<span id="cb26-37"><a href="#cb26-37" aria-hidden="true" tabindex="-1"></a>  std<span class="op">::</span>println<span class="op">(</span><span class="st">&quot;{0:t}::{0:i}&quot;</span><span class="op">,</span> rm<span class="op">);</span> <span class="co">//&quot;register_mask::1&quot;</span></span>
-<span id="cb26-38"><a href="#cb26-38" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb26-39"><a href="#cb26-39" aria-hidden="true" tabindex="-1"></a>  <span class="co">//Detect an unenumerated value</span></span>
-<span id="cb26-40"><a href="#cb26-40" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> <span class="op">(!</span>std<span class="op">::</span>is_enumerated_value<span class="op">(</span>unenumerated<span class="op">))</span> <span class="op">{</span></span>
-<span id="cb26-41"><a href="#cb26-41" aria-hidden="true" tabindex="-1"></a>    std<span class="op">::</span>println<span class="op">(</span><span class="st">&quot;Unenumerated status: </span><span class="sc">{}</span><span class="st">&quot;</span><span class="op">,</span> std<span class="op">::</span>to_underlying<span class="op">(</span>unenumerated<span class="op">));</span></span>
-<span id="cb26-42"><a href="#cb26-42" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
-<span id="cb26-43"><a href="#cb26-43" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb26"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="kw">namespace</span> std<span class="op">::</span><span class="kw">inline</span> annotations <span class="op">{</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">inline</span> <span class="kw">constexpr</span> formattable_with_default<span class="op">&lt;</span><span class="dt">char</span><span class="op">&gt;</span> formattable<span class="op">{};</span></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<h2 data-number="6.8" id="examples-1"><span class="header-section-number">6.8</span> Examples<a href="#examples-1" class="self-link"></a></h2>
+<div class="sourceCode" id="cb27"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> std<span class="op">;</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> <span class="kw">class</span> <span class="op">[[=</span><span class="at">std</span><span class="op">::</span><span class="at">formattable</span><span class="op">]]</span> http_status <span class="op">:</span> std<span class="op">::</span><span class="dt">int32_t</span> <span class="op">{</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>  ok                              <span class="op">=</span> <span class="dv">200</span><span class="op">,</span></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>  created                         <span class="op">=</span> <span class="dv">201</span><span class="op">,</span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>  bad_syntax                      <span class="op">=</span> <span class="dv">400</span><span class="op">,</span></span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>  bad_request <span class="op">[[=</span><span class="at">std</span><span class="op">::</span><span class="at">canonical</span><span class="op">]]</span> <span class="op">=</span> <span class="dv">400</span><span class="op">,</span></span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>  <span class="co">//...</span></span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a><span class="kw">inline</span> <span class="kw">constexpr</span> std<span class="op">::</span>formattable_with_default hex_code<span class="op">{</span><span class="st">&quot;i:#06x&quot;</span><span class="op">};</span></span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> <span class="kw">class</span> <span class="op">[[=</span><span class="at">hex_code</span><span class="op">]]</span> register_mask <span class="op">:</span> std<span class="op">::</span><span class="dt">uint16_t</span> <span class="op">{</span></span>
+<span id="cb27-14"><a href="#cb27-14" aria-hidden="true" tabindex="-1"></a>  enable  <span class="op">=</span> <span class="bn">0x0001</span><span class="op">,</span></span>
+<span id="cb27-15"><a href="#cb27-15" aria-hidden="true" tabindex="-1"></a>  irq_en  <span class="op">=</span> <span class="bn">0x0002</span><span class="op">,</span></span>
+<span id="cb27-16"><a href="#cb27-16" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb27-17"><a href="#cb27-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-18"><a href="#cb27-18" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb27-19"><a href="#cb27-19" aria-hidden="true" tabindex="-1"></a>  <span class="kw">auto</span> status       <span class="op">=</span> http_status<span class="op">{</span><span class="dv">400</span><span class="op">};</span></span>
+<span id="cb27-20"><a href="#cb27-20" aria-hidden="true" tabindex="-1"></a>  <span class="kw">auto</span> unenumerated <span class="op">=</span> http_status<span class="op">{</span><span class="dv">999</span><span class="op">};</span></span>
+<span id="cb27-21"><a href="#cb27-21" aria-hidden="true" tabindex="-1"></a>  <span class="kw">auto</span> rm           <span class="op">=</span> register_mask<span class="op">::</span>enable<span class="op">;</span></span>
+<span id="cb27-22"><a href="#cb27-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-23"><a href="#cb27-23" aria-hidden="true" tabindex="-1"></a>  <span class="co">//std::to_string on scoped enum (uses canonical alias for 400)</span></span>
+<span id="cb27-24"><a href="#cb27-24" aria-hidden="true" tabindex="-1"></a>  std<span class="op">::</span>println<span class="op">(</span><span class="st">&quot;</span><span class="sc">{}</span><span class="st">&quot;</span><span class="op">,</span> std<span class="op">::</span>to_string<span class="op">(</span>http_status<span class="op">::</span>bad_syntax<span class="op">));</span> <span class="co">//&quot;bad_request&quot;</span></span>
+<span id="cb27-25"><a href="#cb27-25" aria-hidden="true" tabindex="-1"></a>  std<span class="op">::</span>println<span class="op">(</span><span class="st">&quot;</span><span class="sc">{}</span><span class="st">&quot;</span><span class="op">,</span> std<span class="op">::</span>to_string<span class="op">(</span>unenumerated<span class="op">));</span>            <span class="co">//&quot;http_status::999&quot;</span></span>
+<span id="cb27-26"><a href="#cb27-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-27"><a href="#cb27-27" aria-hidden="true" tabindex="-1"></a>  <span class="co">//std::formatter with default string, explicit qualification, and inner spec</span></span>
+<span id="cb27-28"><a href="#cb27-28" aria-hidden="true" tabindex="-1"></a>  std<span class="op">::</span>println<span class="op">(</span><span class="st">&quot;</span><span class="sc">{}</span><span class="st">&quot;</span><span class="op">,</span> status<span class="op">);</span>          <span class="co">//&quot;bad_request&quot;</span></span>
+<span id="cb27-29"><a href="#cb27-29" aria-hidden="true" tabindex="-1"></a>  std<span class="op">::</span>println<span class="op">(</span><span class="st">&quot;{:sq}&quot;</span><span class="op">,</span> status<span class="op">);</span>       <span class="co">//&quot;http_status::bad_request&quot;</span></span>
+<span id="cb27-30"><a href="#cb27-30" aria-hidden="true" tabindex="-1"></a>  std<span class="op">::</span>println<span class="op">(</span><span class="st">&quot;{:s:&gt;15}&quot;</span><span class="op">,</span> status<span class="op">);</span>    <span class="co">//&quot;    bad_request&quot;</span></span>
+<span id="cb27-31"><a href="#cb27-31" aria-hidden="true" tabindex="-1"></a>  std<span class="op">::</span>println<span class="op">(</span><span class="st">&quot;</span><span class="sc">{}</span><span class="st">&quot;</span><span class="op">,</span> unenumerated<span class="op">);</span>    <span class="co">//&quot;http_status::999&quot;</span></span>
+<span id="cb27-32"><a href="#cb27-32" aria-hidden="true" tabindex="-1"></a>  std<span class="op">::</span>println<span class="op">(</span><span class="st">&quot;{:su}&quot;</span><span class="op">,</span> unenumerated<span class="op">);</span> <span class="co">//&quot;999&quot;</span></span>
+<span id="cb27-33"><a href="#cb27-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-34"><a href="#cb27-34" aria-hidden="true" tabindex="-1"></a>  <span class="co">//Per-type default (&quot;i:#06x&quot;) with call-site override</span></span>
+<span id="cb27-35"><a href="#cb27-35" aria-hidden="true" tabindex="-1"></a>  std<span class="op">::</span>println<span class="op">(</span><span class="st">&quot;</span><span class="sc">{}</span><span class="st">&quot;</span><span class="op">,</span> rm<span class="op">);</span>           <span class="co">//&quot;0x0001&quot;</span></span>
+<span id="cb27-36"><a href="#cb27-36" aria-hidden="true" tabindex="-1"></a>  std<span class="op">::</span>println<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:s}</span><span class="st">&quot;</span><span class="op">,</span> rm<span class="op">);</span>         <span class="co">//&quot;enable&quot;</span></span>
+<span id="cb27-37"><a href="#cb27-37" aria-hidden="true" tabindex="-1"></a>  std<span class="op">::</span>println<span class="op">(</span><span class="st">&quot;{0:t}::{0:i}&quot;</span><span class="op">,</span> rm<span class="op">);</span> <span class="co">//&quot;register_mask::1&quot;</span></span>
+<span id="cb27-38"><a href="#cb27-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-39"><a href="#cb27-39" aria-hidden="true" tabindex="-1"></a>  <span class="co">//Detect an unenumerated value</span></span>
+<span id="cb27-40"><a href="#cb27-40" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> <span class="op">(!</span>std<span class="op">::</span>is_enumerated_value<span class="op">(</span>unenumerated<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb27-41"><a href="#cb27-41" aria-hidden="true" tabindex="-1"></a>    std<span class="op">::</span>println<span class="op">(</span><span class="st">&quot;Unenumerated status: </span><span class="sc">{}</span><span class="st">&quot;</span><span class="op">,</span> std<span class="op">::</span>to_underlying<span class="op">(</span>unenumerated<span class="op">));</span></span>
+<span id="cb27-42"><a href="#cb27-42" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
+<span id="cb27-43"><a href="#cb27-43" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <h1 data-number="7" id="implementation-experience"><span class="header-section-number">7</span> Implementation Experience<a href="#implementation-experience" class="self-link"></a></h1>
 <p><em>Describe existing implementations, compiler support,
 implementation experience, and testing.</em></p>
@@ -3356,7 +3410,9 @@ Use markup tags like `[added text]{.add}`, `[removed text]{.rm}`, and `[removed 
 <h2 data-number="8.3" id="feature-test-macro-changes"><span class="header-section-number">8.3</span> Feature-Test Macro Changes<a href="#feature-test-macro-changes" class="self-link"></a></h2>
 <p><em>Insert proposed wording.</em></p>
 <h1 data-number="9" id="acknowledgements"><span class="header-section-number">9</span> Acknowledgements<a href="#acknowledgements" class="self-link"></a></h1>
-<p><em>Acknowledge contributors and reviewers.</em></p>
+<p>Thanks to the authors of <span class="citation" data-cites="P2996R13"><a href="https://wg21.link/p2996r13">[P2996R13]</a></span> whose
+<code class="sourceCode cpp">enum_to_string</code> example motivated the
+exploration that led to this paper.</p>
 <h1 data-number="10" id="bibliography"><span class="header-section-number">10</span> References<a href="#bibliography" class="self-link"></a></h1>
 <div id="refs" class="references csl-bib-body" data-entry-spacing="0" role="list">
 <div id="ref-D&amp;E" class="csl-entry" role="listitem">
