@@ -829,15 +829,15 @@ Calls with non-enumerable scoped enumeration arguments fail constraint satisfact
 
 The proposed constrained `std::formatter` partial specialization is declared in `<format>`.
 
-### Opt-In and Default Representations
+### Annotated Opt-In
 
 The proposed `std::formatter<E, CharT>` partial specialization is enabled only when `E` satisfies `$enumeration$` and an annotation object of a type specializing `std::annotations::basic_formattable_with_default<...>` with its `FormatSpecifierCharT` matching `CharT` appertains to `E`.
 If no such annotation object appertains to `E`, the specialization is disabled, leaving existing and user-defined specializations unaffected.
 If more than one annotation of types specializing `std::basic_formattable_with_default` with `FormatSpecifierCharT` matching `CharT` appertains to `E`, the instantiation of the specialization is ill-formed, regardless of the types of the `RepresentationCharT`s.
 
-### Format-Specification Grammar and Parsing
+### Format-Specification Grammar and Semantics
 
-The format specification for an annotated enumeration is parsed by `formatter::parse` according to:
+The format specification for an annotated enumeration is parsed by `std::formatter<E, CharT>::parse` according to:
 
 ```ebnf
 enum-format-spec =
@@ -851,35 +851,29 @@ qualification  = "q" | "u" ;
 ```
 
 The *representation* character specifies the representation used for the enumeration value: ***string*** (`'s'`), ***integer*** (`'i'`), or ***type*** (`'t'`).
-The optional *qualification* character specifies whether the representation is ***type-qualified*** (`'q'`) or ***unqualified*** (`'u'`).
-A *qualification* character **shall not** be specified with the *type* representation.
+The optional *qualification* character specifies whether the representation is ***type-qualified*** (`'q'`), ***unqualified*** (`'u'`), or ***unspecified*** (no *qualification* character).
+A *qualification* character shall not be specified with the *type* representation.
 
 As a *std-format-spec* may be an empty sequence, it is not redundantly marked as optional.
 
-The following rules apply when parsing:
+The following rules apply when parsing an *enum-format-spec* whether supplied by a replacement field or the annotation:
 
-* **Empty or omitted specification (`{}` or `{:}`):** Uses the annotation's default (or *string* representation with smart qualification) and default formatting for that representation.
-* **Leading colon / empty prefix (`{::}`):** Treats the representation and qualification prefix as empty (falling back to defaults) and parses the remainder after `':'` as the *std-format-spec*.
-* **Trailing colon with empty inner spec (`{:i:}`):** Selects the *integer* representation with an empty *std-format-spec*, equivalent to `{:i}`.
-* **Invalid specifiers:** Any character sequence that does not match the grammar above, or provides a *std-format-spec* invalid for the resolved representation type (for example, floating-point or hex flags when formatting a string), throws `std::format_error` during `parse`.
-* **Non-enumerable types:** If the resolved representation is `'s'` (either explicitly or by default) and `E` is not an enumerable type, `parse` throws `std::format_error`. Formatting with `'i'` or `'t'` remains valid for non-enumerable types.
+* When the *enum-part* is empty or absent and the *std-format-spec* is empty (e.g., `{}`, `{:}`, or `{::}`), `parse` falls back to default *representation*, *qualification*, and *std-format-spec*.
+  * When the *enum-format-spec* is supplied by a replacement field, the defaults are supplied by the annotation.
+  * When the *enum-format-spec* is supplied by the annotation, the defaults are *string* representation, *unspecified* qualification, and an empty *std-format-spec*.
+* A specified *enum-part* with an empty *std-format-spec* (e.g., `{:i:}` or `{:i}`) specifies the *representation* and *qualification* and uses the default behavior of the formatter for the specified *representation*.
+* An absent *enum-part* with a non-empty *std-format-spec* (e.g., `{::>10}` or `{:>10}`) specifies the *string* representation, *unspecified* qualification, and a *std-format-spec* for the *string* representation.
+* Any character sequence that does not match the grammar above, or provides a *std-format-spec* invalid for the resolved representation type, causes `parse` to throw `std::format_error`.
+* If the resolved representation is *string* (either explicitly or by default) and `E` is not an enumerable type, `parse` throws `std::format_error`. Formatting with *integer* or *type* representation remains valid for non-enumerable types.
 
-### Default Representation and Qualification
+When formatting a value `v` of type `E` with *unspecified* qualification:
 
-When formatting a value `v` of type `E`:
-
-* **Effective default representation:** The (possibly empty) default format specification supplied by the annotation object appertaining to `E` determines the default representation (and any default format specifier). If the default format specification is empty, the default representation is *string* (`'s'`).
-* **Smart default qualification:**
-  * When formatting using the *string* representation:
-    * If `std::is_enumerated_value(v)` is `true`, the default qualification is *unqualified* (`'u'`).
-    * If `std::is_enumerated_value(v)` is `false`, the default qualification is *qualified* (`'q'`).
-    * These rules restate the rules in [`std::to_string`], so the formatter under default qualification must produce the same result as formatting the result of `std::to_string(v)`. For unscoped enumerations, this result is equivalent to formatting the result of `std::to_string` for the same value, were the enumeration scoped.
-  * When formatting using the *integer* representation (`'i'`), the default qualification is *unqualified* (`'u'`).
-  * When formatting using the *type* representation (`'t'`), qualification does not apply because the output is the enumeration type's identifier itself.
-
-### Effective Format Specification
-
-
+* When formatting using the *string* representation:
+  * If `std::is_enumerated_value(v)` is `true`, the qualification is *unqualified*.
+  * If `std::is_enumerated_value(v)` is `false`, the qualification is *type-qualified*.
+  * These rules restate the rules in [`std::to_string`], so the formatter, without an explicitly specified qualification, must produce the same result as formatting the result of `std::to_string(v)`. For unscoped enumerations, this result is equivalent to formatting the result of `std::to_string` for the same value, were the enumeration scoped.
+* When formatting using the *integer* representation, the qualification is *unqualified*.
+* When formatting using the *type* representation, qualification does not apply because the output is the enumeration type's identifier itself.
 
 ### Representation and Qualification Behavior
 
