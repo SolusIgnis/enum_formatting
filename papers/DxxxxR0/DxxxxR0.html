@@ -1700,15 +1700,10 @@ Vocabulary</a></li>
 <code class="sourceCode cpp">std<span class="op">::</span>to_string</code></a></li>
 <li><a href="#formatting-semantics" id="toc-formatting-semantics"><span class="toc-section-number">6.5</span> Formatting Semantics</a>
 <ul>
-<li><a href="#opt-in-and-default-representations" id="toc-opt-in-and-default-representations"><span class="toc-section-number">6.5.1</span> Opt-In and Default
-Representations</a></li>
-<li><a href="#format-specification-grammar-and-parsing" id="toc-format-specification-grammar-and-parsing"><span class="toc-section-number">6.5.2</span> Format-Specification Grammar and
-Parsing</a></li>
-<li><a href="#default-representation-and-qualification" id="toc-default-representation-and-qualification"><span class="toc-section-number">6.5.3</span> Default Representation and
-Qualification</a></li>
-<li><a href="#effective-format-specification" id="toc-effective-format-specification"><span class="toc-section-number">6.5.4</span> Effective Format
-Specification</a></li>
-<li><a href="#representation-and-qualification-behavior" id="toc-representation-and-qualification-behavior"><span class="toc-section-number">6.5.5</span> Representation and Qualification
+<li><a href="#annotated-opt-in" id="toc-annotated-opt-in"><span class="toc-section-number">6.5.1</span> Annotated Opt-In</a></li>
+<li><a href="#format-specification-grammar-and-semantics" id="toc-format-specification-grammar-and-semantics"><span class="toc-section-number">6.5.2</span> Format-Specification Grammar and
+Semantics</a></li>
+<li><a href="#representation-and-qualification-behavior" id="toc-representation-and-qualification-behavior"><span class="toc-section-number">6.5.3</span> Representation and Qualification
 Behavior</a></li>
 </ul></li>
 <li><a href="#enumerator-aliases-1" id="toc-enumerator-aliases-1"><span class="toc-section-number">6.6</span> Enumerator Aliases</a></li>
@@ -3045,8 +3040,7 @@ and overload resolution, making those calls ill-formed.</p>
 <code class="sourceCode cpp">std<span class="op">::</span>formatter</code>
 partial specialization is declared in
 <code class="sourceCode cpp"><span class="op">&lt;</span>format<span class="op">&gt;</span></code>.</p>
-<h3 data-number="6.5.1" id="opt-in-and-default-representations"><span class="header-section-number">6.5.1</span> Opt-In and Default
-Representations<a href="#opt-in-and-default-representations" class="self-link"></a></h3>
+<h3 data-number="6.5.1" id="annotated-opt-in"><span class="header-section-number">6.5.1</span> Annotated Opt-In<a href="#annotated-opt-in" class="self-link"></a></h3>
 <p>The proposed
 <code class="sourceCode cpp">std<span class="op">::</span>formatter<span class="op">&lt;</span>E<span class="op">,</span> CharT<span class="op">&gt;</span></code>
 partial specialization is enabled only when
@@ -3066,10 +3060,10 @@ with <code class="sourceCode cpp">FormatSpecifierCharT</code> matching
 <code class="sourceCode cpp">E</code>, the instantiation of the
 specialization is ill-formed, regardless of the types of the
 <code class="sourceCode cpp">RepresentationCharT</code>s.</p>
-<h3 data-number="6.5.2" id="format-specification-grammar-and-parsing"><span class="header-section-number">6.5.2</span> Format-Specification Grammar
-and Parsing<a href="#format-specification-grammar-and-parsing" class="self-link"></a></h3>
+<h3 data-number="6.5.2" id="format-specification-grammar-and-semantics"><span class="header-section-number">6.5.2</span> Format-Specification Grammar
+and Semantics<a href="#format-specification-grammar-and-semantics" class="self-link"></a></h3>
 <p>The format specification for an annotated enumeration is parsed by
-<code class="sourceCode cpp">formatter<span class="op">::</span>parse</code>
+<code class="sourceCode cpp">std<span class="op">::</span>formatter<span class="op">&lt;</span>E<span class="op">,</span> CharT<span class="op">&gt;::</span>parse</code>
 according to:</p>
 <pre class="ebnf"><code>enum-format-spec =
     enum-part , &quot;:&quot; , std-format-spec
@@ -3088,99 +3082,90 @@ or <strong><em>type</em></strong>
 (<code class="sourceCode cpp"><span class="ch">&#39;t&#39;</span></code>).
 The optional <em>qualification</em> character specifies whether the
 representation is <strong><em>type-qualified</em></strong>
-(<code class="sourceCode cpp"><span class="ch">&#39;q&#39;</span></code>)
-or <strong><em>unqualified</em></strong>
-(<code class="sourceCode cpp"><span class="ch">&#39;u&#39;</span></code>).
-A <em>qualification</em> character <strong>shall not</strong> be
-specified with the <em>type</em> representation.</p>
+(<code class="sourceCode cpp"><span class="ch">&#39;q&#39;</span></code>),
+<strong><em>unqualified</em></strong>
+(<code class="sourceCode cpp"><span class="ch">&#39;u&#39;</span></code>),
+or <strong><em>unspecified</em></strong> (no <em>qualification</em>
+character). A <em>qualification</em> character shall not be specified
+with the <em>type</em> representation.</p>
 <p>As a <em>std-format-spec</em> may be an empty sequence, it is not
 redundantly marked as optional.</p>
-<p>The following rules apply when parsing:</p>
+<p>The following rules apply when parsing an <em>enum-format-spec</em>
+whether supplied by a replacement field or the annotation:</p>
 <ul>
-<li><strong>Empty or omitted specification
-(<code class="sourceCode cpp"><span class="op">{}</span></code> or
-<code class="sourceCode cpp"><span class="op">{:}</span></code>):</strong>
-Uses the annotation’s default (or <em>string</em> representation with
-smart qualification) and default formatting for that
-representation.</li>
-<li><strong>Leading colon / empty prefix
-(<code class="sourceCode cpp"><span class="op">{::}</span></code>):</strong>
-Treats the representation and qualification prefix as empty (falling
-back to defaults) and parses the remainder after
-<code class="sourceCode cpp"><span class="ch">&#39;:&#39;</span></code>
-as the <em>std-format-spec</em>.</li>
-<li><strong>Trailing colon with empty inner spec
-(<code class="sourceCode cpp"><span class="op">{:</span>i<span class="op">:}</span></code>):</strong>
-Selects the <em>integer</em> representation with an empty
-<em>std-format-spec</em>, equivalent to
-<code class="sourceCode cpp"><span class="op">{:</span>i<span class="op">}</span></code>.</li>
-<li><strong>Invalid specifiers:</strong> Any character sequence that
-does not match the grammar above, or provides a <em>std-format-spec</em>
-invalid for the resolved representation type (for example,
-floating-point or hex flags when formatting a string), throws
-<code class="sourceCode cpp">std<span class="op">::</span>format_error</code>
-during <code class="sourceCode cpp">parse</code>.</li>
-<li><strong>Non-enumerable types:</strong> If the resolved
-representation is
-<code class="sourceCode cpp"><span class="ch">&#39;s&#39;</span></code>
-(either explicitly or by default) and
-<code class="sourceCode cpp">E</code> is not an enumerable type,
-<code class="sourceCode cpp">parse</code> throws
-<code class="sourceCode cpp">std<span class="op">::</span>format_error</code>.
-Formatting with
-<code class="sourceCode cpp"><span class="ch">&#39;i&#39;</span></code>
+<li>When the <em>enum-part</em> is empty or absent and the
+<em>std-format-spec</em> is empty (e.g.,
+<code class="sourceCode cpp"><span class="op">{}</span></code>,
+<code class="sourceCode cpp"><span class="op">{:}</span></code>, or
+<code class="sourceCode cpp"><span class="op">{::}</span></code>),
+<code class="sourceCode cpp">parse</code> falls back to default
+<em>representation</em>, <em>qualification</em>, and
+<em>std-format-spec</em>.
+<ul>
+<li>When the <em>enum-format-spec</em> is supplied by a replacement
+field, the defaults are supplied by the annotation.</li>
+<li>When the <em>enum-format-spec</em> is supplied by the annotation,
+the defaults are <em>string</em> representation, <em>unspecified</em>
+qualification, and an empty <em>std-format-spec</em>.</li>
+</ul></li>
+<li>A specified <em>enum-part</em> with an empty
+<em>std-format-spec</em> (e.g.,
+<code class="sourceCode cpp"><span class="op">{:</span>i<span class="op">:}</span></code>
 or
-<code class="sourceCode cpp"><span class="ch">&#39;t&#39;</span></code>
-remains valid for non-enumerable types.</li>
+<code class="sourceCode cpp"><span class="op">{:</span>i<span class="op">}</span></code>)
+specifies the <em>representation</em> and <em>qualification</em> and
+uses the default behavior of the formatter for the specified
+<em>representation</em>.</li>
+<li>An absent <em>enum-part</em> with a non-empty
+<em>std-format-spec</em> (e.g.,
+<code class="sourceCode cpp"><span class="op">{::&gt;</span><span class="dv">10</span><span class="op">}</span></code>
+or
+<code class="sourceCode cpp"><span class="op">{:&gt;</span><span class="dv">10</span><span class="op">}</span></code>)
+specifies the <em>string</em> representation, <em>unspecified</em>
+qualification, and a <em>std-format-spec</em> for the <em>string</em>
+representation.</li>
+<li>Any character sequence that does not match the grammar above, or
+provides a <em>std-format-spec</em> invalid for the resolved
+representation type, causes <code class="sourceCode cpp">parse</code> to
+throw
+<code class="sourceCode cpp">std<span class="op">::</span>format_error</code>.</li>
+<li>If the resolved representation is <em>string</em> (either explicitly
+or by default) and <code class="sourceCode cpp">E</code> is not an
+enumerable type, <code class="sourceCode cpp">parse</code> throws
+<code class="sourceCode cpp">std<span class="op">::</span>format_error</code>.
+Formatting with <em>integer</em> or <em>type</em> representation remains
+valid for non-enumerable types.</li>
 </ul>
-<h3 data-number="6.5.3" id="default-representation-and-qualification"><span class="header-section-number">6.5.3</span> Default Representation and
-Qualification<a href="#default-representation-and-qualification" class="self-link"></a></h3>
 <p>When formatting a value <code class="sourceCode cpp">v</code> of type
-<code class="sourceCode cpp">E</code>:</p>
-<ul>
-<li><strong>Effective default representation:</strong> The (possibly
-empty) default format specification supplied by the annotation object
-appertaining to <code class="sourceCode cpp">E</code> determines the
-default representation (and any default format specifier). If the
-default format specification is empty, the default representation is
-<em>string</em>
-(<code class="sourceCode cpp"><span class="ch">&#39;s&#39;</span></code>).</li>
-<li><strong>Smart default qualification:</strong>
+<code class="sourceCode cpp">E</code> with <em>unspecified</em>
+qualification:</p>
 <ul>
 <li>When formatting using the <em>string</em> representation:
 <ul>
 <li>If
 <code class="sourceCode cpp">std<span class="op">::</span>is_enumerated_value<span class="op">(</span>v<span class="op">)</span></code>
 is <code class="sourceCode cpp"><span class="kw">true</span></code>, the
-default qualification is <em>unqualified</em>
-(<code class="sourceCode cpp"><span class="ch">&#39;u&#39;</span></code>).</li>
+qualification is <em>unqualified</em>.</li>
 <li>If
 <code class="sourceCode cpp">std<span class="op">::</span>is_enumerated_value<span class="op">(</span>v<span class="op">)</span></code>
 is <code class="sourceCode cpp"><span class="kw">false</span></code>,
-the default qualification is <em>qualified</em>
-(<code class="sourceCode cpp"><span class="ch">&#39;q&#39;</span></code>).</li>
+the qualification is <em>type-qualified</em>.</li>
 <li>These rules restate the rules in <a href="#stdto_string"><code class="sourceCode cpp">std<span class="op">::</span>to_string</code></a>,
-so the formatter under default qualification must produce the same
-result as formatting the result of
+so the formatter, without an explicitly specified qualification, must
+produce the same result as formatting the result of
 <code class="sourceCode cpp">std<span class="op">::</span>to_string<span class="op">(</span>v<span class="op">)</span></code>.
 For unscoped enumerations, this result is equivalent to formatting the
 result of
 <code class="sourceCode cpp">std<span class="op">::</span>to_string</code>
 for the same value, were the enumeration scoped.</li>
 </ul></li>
-<li>When formatting using the <em>integer</em> representation
-(<code class="sourceCode cpp"><span class="ch">&#39;i&#39;</span></code>),
-the default qualification is <em>unqualified</em>
-(<code class="sourceCode cpp"><span class="ch">&#39;u&#39;</span></code>).</li>
-<li>When formatting using the <em>type</em> representation
-(<code class="sourceCode cpp"><span class="ch">&#39;t&#39;</span></code>),
+<li>When formatting using the <em>integer</em> representation, the
+qualification is <em>unqualified</em>.</li>
+<li>When formatting using the <em>type</em> representation,
 qualification does not apply because the output is the enumeration
 type’s identifier itself.</li>
-</ul></li>
 </ul>
-<h3 data-number="6.5.4" id="effective-format-specification"><span class="header-section-number">6.5.4</span> Effective Format
-Specification<a href="#effective-format-specification" class="self-link"></a></h3>
-<h3 data-number="6.5.5" id="representation-and-qualification-behavior"><span class="header-section-number">6.5.5</span> Representation and
+<h3 data-number="6.5.3" id="representation-and-qualification-behavior"><span class="header-section-number">6.5.3</span> Representation and
 Qualification Behavior<a href="#representation-and-qualification-behavior" class="self-link"></a></h3>
 <p>When formatting a value <code class="sourceCode cpp">v</code> of type
 <code class="sourceCode cpp">E</code>:</p>
