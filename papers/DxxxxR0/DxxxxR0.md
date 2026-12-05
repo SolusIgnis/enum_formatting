@@ -657,13 +657,13 @@ The user would retain the ability to override the representation at the call sit
 As a practical matter, should a developer wish to enforce their choice of formatting representation on users, the **only** way within the `std::format` framework is to explicitly specialize `std::formatter` for the type.
 An annotation-based facility cannot enforce such a choice, as users remain free to explicitly specialize `std::formatter` for the type and format it as they wish.
 
-### Annotation Class Template vs. Separate Annotation Types
+### Annotation Class Template vs. Separate Ordinary Annotation Types
 
 The initial draft of the reference implementation had `formattable_with_default` and `formattable` annotations.
 When considering how to be forward compatible with UTF-8 formatting, the obvious solution was `u8formattable_with_default` and `u8formattable`.
 This works, but the definitions of the two classes are, aside from identifier names, identical.
 In addition to duplicating the definitions, the `formatter` specialization had to replicate its annotation detection for both annotation types.
-The straightforward solution was to make the representation character type a template parameter that distinguishes the representation families and unify the definitions into a single class template.
+The straightforward solution to this was to make the representation character type a template parameter that distinguishes the representation families and unify the definitions into a single class template.
 When exploring options for supporting non-`char`-based format specification strings, adding the format specification character type as a template parameter and connecting it with the character type of the `std::formatter` made that support relatively simple.
 
 Thus, this paper relies on `std::annotations::basic_formattable_with_default<typename RepresentationCharT, typename FormatSpecifierCharT>` to build an extensible mechanism capable of supporting future `char8_t` formatting.
@@ -754,6 +754,13 @@ if (!is_enumerated_value(black)) {
 ```
 :::
 
+### Spelling Unnamed Enumerations
+
+An alternative design would reject format specifications requesting *type* representation or type-qualification for values of unnamed enumeration types.
+For example, `enum { buffer_size = 256 };` defines an enumeration type with no identifier for the type itself.
+Instead, the proposed formatting semantics fall back to `std::meta::display_string_of` to obtain a display representation of the type in this case.
+Because the spelling of an unnamed enumeration is inherently implementation-dependent, using the implementation's string representation is preferable to making otherwise valid formatting requests ill-formed.
+
 ### Rejecting Non-Enumerable Types at `formatter` Instantiation
 
 The `std::formatter` specialization could be constrained to require enumerable enumerations, matching `std::to_string`.
@@ -772,6 +779,21 @@ When enumerators share a value, an annotation allows users to designate preferre
 
 The proposal additionally introduces an opt-in `std::formatter` specialization for annotated enumeration types, supporting string, integer, and type representations, configurable qualification, and standard format specifications.
 An annotation object allows users to specify default representations and format specifications on a per-type basis, while preserving the flexibility of call-site formatting overrides.
+
+## Exposition-Only Vocabulary
+
+The following exposition-only concepts are used in the declarations of the proposed facilities:
+
+```cpp
+template<typename T>
+concept $enumeration$ = std::meta::is_enum_type(^^T); //exposition only
+
+template<typename T>
+concept $enumerable-enum$ = $enumeration$<T> && std::meta::is_enumerable_type(^^T); //exposition only
+
+template<typename T>
+concept $enumerable-scoped-enum$ = $enumerable-enum$<T> && std::meta::is_scoped_enum_type(^^T); //exposition only
+```
 
 ## `std::is_enumerated_value`
 
@@ -809,20 +831,9 @@ The proposed constrained `std::formatter` partial specialization is declared in 
 
 ### Opt-In and Default Representations
 
-The proposed `std::formatter<E, CharT>` partial specialization is enabled only when `E` is an enumeration type to which an annotation object of a type specializing `std::annotations::basic_formattable_with_default<...>` appertains.
-If `E` is not so annotated, `std::formatter<E, CharT>` is disabled, leaving existing or user-defined specializations unaffected.
-
-When formatting a value `v` of type `E`:
-
-* **Single applicable annotation**: If more than one annotation of a type specializing `std::basic_formattable_with_default` with `FormatSpecifierCharT` matching `CharT` appertains to `E`, the instantiation of `std::formatter<E, CharT>` is ill-formed.
-* **Effective default representation:** The (possibly empty) default format specification in the annotation object appertaining to `E` supplies the default representation (and any default format specifier). If the default format specification is empty, the default representation is *string* (`'s'`).
-* **Smart default qualification:**
-  * When formatting using the *string* representation:
-    * If `std::is_enumerated_value(v)` is `true`, the default qualification is *unqualified* (`'u'`).
-    * If `std::is_enumerated_value(v)` is `false`, the default qualification is *qualified* (`'q'`).
-    * These rules restate the rules in [`std::to_string`], so the formatter under default qualification must produce the same result as formatting the result of `std::to_string(v)`. For unscoped enumerations, this result is equivalent to formatting the result of `std::to_string` for the same value, were the enumeration scoped.
-  * When formatting using the *integer* representation (`'i'`), the default qualification is *unqualified* (`'u'`).
-  * When formatting using the *type* representation (`'t'`), qualification does not apply because the output is the enumeration type's identifier itself.
+The proposed `std::formatter<E, CharT>` partial specialization is enabled only when `E` satisfies `$enumeration$` and an annotation object of a type specializing `std::annotations::basic_formattable_with_default<...>` with its `FormatSpecifierCharT` matching `CharT` appertains to `E`.
+If no such annotation object appertains to `E`, the specialization is disabled, leaving existing and user-defined specializations unaffected.
+If more than one annotation of types specializing `std::basic_formattable_with_default` with `FormatSpecifierCharT` matching `CharT` appertains to `E`, the instantiation of the specialization is ill-formed, regardless of the types of the `RepresentationCharT`s.
 
 ### Format-Specification Grammar and Parsing
 
@@ -839,15 +850,36 @@ representation = "s" | "i" | "t" ;
 qualification  = "q" | "u" ;
 ```
 
+The *representation* character specifies the representation used for the enumeration value: ***string*** (`'s'`), ***integer*** (`'i'`), or ***type*** (`'t'`).
+The optional *qualification* character specifies whether the representation is ***type-qualified*** (`'q'`) or ***unqualified*** (`'u'`).
+A *qualification* character **shall not** be specified with the *type* representation.
+
 As a *std-format-spec* may be an empty sequence, it is not redundantly marked as optional.
 
-Parsing rules and edge cases are as follows:
+The following rules apply when parsing:
 
 * **Empty or omitted specification (`{}` or `{:}`):** Uses the annotation's default (or *string* representation with smart qualification) and default formatting for that representation.
 * **Leading colon / empty prefix (`{::}`):** Treats the representation and qualification prefix as empty (falling back to defaults) and parses the remainder after `':'` as the *std-format-spec*.
 * **Trailing colon with empty inner spec (`{:i:}`):** Selects the *integer* representation with an empty *std-format-spec*, equivalent to `{:i}`.
 * **Invalid specifiers:** Any character sequence that does not match the grammar above, or provides a *std-format-spec* invalid for the resolved representation type (for example, floating-point or hex flags when formatting a string), throws `std::format_error` during `parse`.
 * **Non-enumerable types:** If the resolved representation is `'s'` (either explicitly or by default) and `E` is not an enumerable type, `parse` throws `std::format_error`. Formatting with `'i'` or `'t'` remains valid for non-enumerable types.
+
+### Default Representation and Qualification
+
+When formatting a value `v` of type `E`:
+
+* **Effective default representation:** The (possibly empty) default format specification supplied by the annotation object appertaining to `E` determines the default representation (and any default format specifier). If the default format specification is empty, the default representation is *string* (`'s'`).
+* **Smart default qualification:**
+  * When formatting using the *string* representation:
+    * If `std::is_enumerated_value(v)` is `true`, the default qualification is *unqualified* (`'u'`).
+    * If `std::is_enumerated_value(v)` is `false`, the default qualification is *qualified* (`'q'`).
+    * These rules restate the rules in [`std::to_string`], so the formatter under default qualification must produce the same result as formatting the result of `std::to_string(v)`. For unscoped enumerations, this result is equivalent to formatting the result of `std::to_string` for the same value, were the enumeration scoped.
+  * When formatting using the *integer* representation (`'i'`), the default qualification is *unqualified* (`'u'`).
+  * When formatting using the *type* representation (`'t'`), qualification does not apply because the output is the enumeration type's identifier itself.
+
+### Effective Format Specification
+
+
 
 ### Representation and Qualification Behavior
 
@@ -862,6 +894,7 @@ When formatting a value `v` of type `E`:
   * The type-qualification prefix is prepended **after** formatting the underlying value and is not affected by the *std-format-spec*.
 * **Type representation (`'t'`):**
   * Formats the identifier of `E` using `std::formatter<std::basic_string_view<CharT>, CharT>` with any provided *std-format-spec*.
+  * If a qualification character is specified, `parse` throws `std::format_error`.
 
 ## Enumerator Aliases
 
@@ -879,7 +912,7 @@ All proposed annotations are declared in the header `<annotations>` within the i
 
 ### `std::annotations::canonical`
 
-An annotation object used by [Enumerator Aliases] to designate an enumerator declaration as belonging to the *canonical* tier when multiple enumerators may share an underlying value.
+An annotation object that appertains to an enumerator declaration and designates it as belonging to the *canonical* tier for [Enumerator Aliases], which determines the preferred identifier when multiple enumerators share an underlying value.
 
 ```cpp
 namespace std::inline annotations {
@@ -1031,7 +1064,7 @@ _Insert proposed wording._
 
 # Acknowledgements
 
-_Acknowledge contributors and reviewers._
+Thanks to the authors of [@P2996R13] whose `enum_to_string` example motivated the exploration that led to this paper.
 
 ---
 references:
