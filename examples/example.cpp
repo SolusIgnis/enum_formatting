@@ -36,8 +36,8 @@ enum class[[= formatted]] ink_color : std::uint8_t {
 using cmyk_color = ink_color;
 
 class format_t {
-private
-    ::static constexpr formatted_with_default binary{"i:#b"};
+private:
+    static constexpr formatted_with_default binary{"i:#b"};
 
     enum class[[= binary]] test_enum : std::uint8_t {
         test1 = 1,
@@ -46,7 +46,7 @@ private
     };
 
 public:
-    test_enum test() const { return test2; }
+    test_enum test() const { return test_enum::test2; }
 };
 
 enum class[[= formatted_with_default("i:#010b")]] byte_t : std::uint8_t {};
