@@ -35,7 +35,7 @@ namespace beman::enum_formatting::unexported {
         return narrow;
     }
 
-    template<typename CharT, unexported::enumerable_scoped_enum E>
+    template<typename CharT, unexported::enumerable_enum E>
         requires std::same_as<CharT, char> || std::same_as<CharT, char8_t>
     constexpr std::basic_string<CharT>
         to_string(E value, bool use_qualified_name = false, bool use_qualified_fallback = true, bool use_empty_fallback = false)
