@@ -99,10 +99,7 @@ TEST_CASE(
     CHECK(specification == "#010b");
 }
 
-TEST_CASE(
-    "formatted annotation object is formatted_with_default(\"\")",
-    "[unit][enum_formatting][annotations][formatted]"
-)
+TEST_CASE("formatted annotation object is formatted_with_default(\"\")", "[unit][enum_formatting][annotations][formatted]")
 {
     using beman::enum_formatting::formatted_with_default;
     using beman::enum_formatting::formatted;
