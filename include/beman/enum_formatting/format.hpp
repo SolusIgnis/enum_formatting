@@ -85,19 +85,22 @@ private:
 
         static_assert(
             !(has_narrow_format_annotations(^^E) && has_utf8_format_annotations(^^E)),
-            "'"s + ::beman::enum_formatting::unexported::identifier_or_display_string_of<char>(^^E) + "' is annotated as both narrow-character formatted and UTF-8 formatted."sv
+            "'"s + ::beman::enum_formatting::unexported::identifier_or_display_string_of<char>(^^E)
+                + "' is annotated as both narrow-character formatted and UTF-8 formatted."sv
         );
 
         static_assert(
             narrow_annotation_count(^^E) <= 1,
             "Only one 'formatted' or 'formatted_with_default' annotation with the same format specifier character type may appertain to a single enumeration type. '"s
-                + ::beman::enum_formatting::unexported::identifier_or_display_string_of<char>(^^E) + "' has "sv + count_to_string(narrow_annotation_count(^^E)) + "."sv
+                + ::beman::enum_formatting::unexported::identifier_or_display_string_of<char>(^^E) + "' has "sv
+                + count_to_string(narrow_annotation_count(^^E)) + "."sv
         );
 
         static_assert(
             utf8_annotation_count(^^E) <= 1,
             "Only one 'u8formatted' or 'u8formatted_with_default' annotation with the same format specifier character type may appertain to a single scoped enumeration type. '"s
-                + ::beman::enum_formatting::unexported::identifier_or_display_string_of<char>(^^E) + "' has "sv + count_to_string(utf8_annotation_count(^^E)) + "."sv
+                + ::beman::enum_formatting::unexported::identifier_or_display_string_of<char>(^^E) + "' has "sv
+                + count_to_string(utf8_annotation_count(^^E)) + "."sv
         );
 
 #ifndef BEMAN_ENUM_FORMATTING_FEATURE_SUPPORT_UTF8
@@ -133,7 +136,8 @@ private:
             }
         } catch (const std::format_error& error) {
             throw std::format_error(
-                "Invalid default format specification annotated onto '" + std::string{::beman::enum_formatting::unexported::identifier_or_display_string_of<char>(^^E)}
+                "Invalid default format specification annotated onto '"
+                + std::string{::beman::enum_formatting::unexported::identifier_or_display_string_of<char>(^^E)}
                 + "': " + error.what()
             );
         }
