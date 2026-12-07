@@ -32,7 +32,7 @@ template<::beman::enum_formatting::unexported::scoped_enum E, typename CharT>
           )
 struct std::formatter<E, CharT>
     : private std::formatter<std::conditional_t<
-        !std::meta::annotations_of_with_type(^^E, ^^::beman::enum_formatting::formattable_with_default<CharT>).empty(),
+        !std::meta::annotations_of_with_type(^^E, ^^::beman::enum_formatting::formatted_with_default<CharT>).empty(),
         std::string_view,
 #ifdef BEMAN_ENUM_FORMATTING_FEATURE_SUPPORT_UTF8
         std::u8string_view
@@ -44,7 +44,7 @@ struct std::formatter<E, CharT>
 private:
     static consteval auto narrow_format_annotations_of(std::meta::info enumeration)
     {
-        return std::meta::annotations_of_with_type(enumeration, ^^::beman::enum_formatting::formattable_with_default<CharT>);
+        return std::meta::annotations_of_with_type(enumeration, ^^::beman::enum_formatting::formatted_with_default<CharT>);
     }
 
     static consteval bool has_narrow_format_annotations(std::meta::info enumeration)
@@ -59,7 +59,7 @@ private:
 
     static consteval auto utf8_format_annotations_of(std::meta::info enumeration)
     {
-        return std::meta::annotations_of_with_type(enumeration, ^^::beman::enum_formatting::u8formattable_with_default<CharT>);
+        return std::meta::annotations_of_with_type(enumeration, ^^::beman::enum_formatting::u8formatted_with_default<CharT>);
     }
 
     static consteval bool has_utf8_format_annotations(std::meta::info enumeration)
@@ -85,18 +85,18 @@ private:
 
         static_assert(
             !(has_narrow_format_annotations(^^E) && has_utf8_format_annotations(^^E)),
-            "'"s + std::meta::identifier_of(^^E) + "' is annotated as both narrow-character formattable and utf8 formattable."sv
+            "'"s + std::meta::identifier_of(^^E) + "' is annotated as both narrow-character formatted and utf8 formatted."sv
         );
 
         static_assert(
             narrow_annotation_count(^^E) <= 1,
-            "Only one 'formattable' or 'formattable_with_default' annotation with the same format specifier character type may appertain to a single scoped enumeration type. '"s
+            "Only one 'formatted' or 'formatted_with_default' annotation with the same format specifier character type may appertain to a single scoped enumeration type. '"s
                 + std::meta::identifier_of(^^E) + "' has "sv + count_to_string(narrow_annotation_count(^^E)) + "."sv
         );
 
         static_assert(
             utf8_annotation_count(^^E) <= 1,
-            "Only one 'u8formattable' or 'u8formattable_with_default' annotation with the same format specifier character type may appertain to a single scoped enumeration type. '"s
+            "Only one 'u8formatted' or 'u8formatted_with_default' annotation with the same format specifier character type may appertain to a single scoped enumeration type. '"s
                 + std::meta::identifier_of(^^E) + "' has "sv + count_to_string(utf8_annotation_count(^^E)) + "."sv
         );
 
@@ -123,11 +123,11 @@ private:
     {
         try {
             if constexpr (has_narrow_format_annotations(^^E)) {
-                return {std::meta::extract<::beman::enum_formatting::formattable_with_default<CharT>>(
+                return {std::meta::extract<::beman::enum_formatting::formatted_with_default<CharT>>(
                     narrow_format_annotations_of(^^E).front()
                 )};
             } else {
-                return {std::meta::extract<::beman::enum_formatting::u8formattable_with_default<CharT>>(
+                return {std::meta::extract<::beman::enum_formatting::u8formatted_with_default<CharT>>(
                     utf8_format_annotations_of(^^E).front()
                 )};
             }

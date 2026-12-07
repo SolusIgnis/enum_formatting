@@ -22,7 +22,7 @@ TEST_CASE("std::formatter is available only for annotated scoped enumerations", 
     enum class unannotated {};
 
     enum unscoped {};
-    enum class[[= formattable]] annotated {};
+    enum class[[= formatted]] annotated {};
 
     CHECK(std::formattable<annotated, char>);
     CHECK_FALSE(std::formattable<unannotated, char>);
@@ -31,7 +31,7 @@ TEST_CASE("std::formatter is available only for annotated scoped enumerations", 
 
 TEST_CASE("formatter parses valid specifications", "[unit][enum_formatting][formatter][parse]")
 {
-    enum class[[= formattable]] byte : std::uint8_t {};
+    enum class[[= formatted]] byte : std::uint8_t {};
 
     std::formatter<byte> formatter;
 
@@ -64,7 +64,7 @@ TEST_CASE("formatter parses valid specifications", "[unit][enum_formatting][form
 
 TEST_CASE("formatter rejects invalid representation combinations", "[unit][enum_formatting][formatter][parse]")
 {
-    enum class[[= formattable]] byte {};
+    enum class[[= formatted]] byte {};
 
     std::formatter<byte> formatter;
 
@@ -111,7 +111,7 @@ TEST_CASE("formatter rejects invalid representation combinations", "[unit][enum_
 
 TEST_CASE("std::format formats annotated scoped enumerations", "[integration][enum_formatting][std::formatter]")
 {
-    enum class[[= formattable]] arbitrary_color : std::uint8_t {
+    enum class[[= formatted]] arbitrary_color : std::uint8_t {
         red   = 42,
         green = 128,
         blue  = 255,
@@ -160,7 +160,7 @@ TEST_CASE(
     "[integration][enum_formatting][std::formatter]"
 )
 {
-    enum class[[= formattable]] test_enumeration : std::uint8_t {
+    enum class[[= formatted]] test_enumeration : std::uint8_t {
         enumerator = 42,
     };
 
@@ -190,7 +190,7 @@ TEST_CASE(
 
 TEST_CASE("std::formatter uses annotation-provided default specifications", "[integration][enum_formatting][std::formatter]")
 {
-    enum class[[= formattable_with_default("i:#04X")]] test_enumeration : std::uint8_t {
+    enum class[[= formatted_with_default("i:#04X")]] test_enumeration : std::uint8_t {
         test = 7,
     };
 
@@ -211,7 +211,7 @@ TEST_CASE("std::formatter uses annotation-provided default specifications", "[in
 
 TEST_CASE("std::formatter uses canonical enumerator names", "[integration][enum_formatting][std::formatter]")
 {
-    enum class[[= formattable]] color : std::uint32_t {
+    enum class[[= formatted]] color : std::uint32_t {
         red                  = 0xFF0000,
         green                = 0x00FF00,
         blue                 = 0x0000FF,
