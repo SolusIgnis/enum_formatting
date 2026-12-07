@@ -36,10 +36,10 @@ enum class[[= formatted]] ink_color : std::uint8_t {
 using cmyk_color = ink_color;
 
 class format_t {
-private::
-    static constexpr formatted_with_default binary{"i:#b"};
+private
+    ::static constexpr formatted_with_default binary{"i:#b"};
 
-    enum class [[=binary]] test_enum : std::uint8_t {
+    enum class[[= binary]] test_enum : std::uint8_t {
         test1 = 1,
         test2,
         test3,
@@ -120,21 +120,21 @@ int main()
     std::print("\t{0:sq} ({0})", formats_t{}.test()); //"test_enum::test2 (0b10)"
     std::println();
     std::println("std::format for unscoped enumerations");
-    
-    enum [[=formatted]] { buffer_size = 1024 };
+
+    enum[[= formatted]] { buffer_size = 1024 };
 
     std::print("\t{0:sq} = {0:iu}", buffer_size); //implementation defined, e.g.: "main()::<unnamed enum>::buffer_size = 1024"
     std::println();
 
-    enum [[=formatted_with_default("iq:03b")]] flags {
+    enum[[= formatted_with_default("iq:03b")]] flags {
         read   = 1 << 0,
         write  = 1 << 1,
         except = 1 << 2,
     };
 
     std::print("\t{}", static_cast<flags>(read | except)); //"flags::101"
-    std::print(", {:sq}", write); //"flags::write"
-    std::print(", {:i}",  write); //"2"
+    std::print(", {:sq}", write);                          //"flags::write"
+    std::print(", {:i}", write);                           //"2"
     std::println();
 
     return 0;
