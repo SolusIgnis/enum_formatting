@@ -35,19 +35,31 @@ enum class[[= formatted]] ink_color : std::uint8_t {
 
 using cmyk_color = ink_color;
 
+class format_t {
+private::
+    static constexpr formatted_with_default binary{"i:#b"};
+
+    enum class [[=binary]] test_enum : std::uint8_t {
+        test1 = 1,
+        test2,
+        test3,
+    };
+
+public:
+    test_enum test() const { return test2; }
+};
+
 enum class[[= formatted_with_default("i:#010b")]] byte_t : std::uint8_t {};
 
 int main()
 {
     auto byte = static_cast<byte_t>(42);
 
-    std::println("to_string for enumerators and unnamed values of enumerations");
+    std::println("to_string for enumerators and unnamed values of scoped enumerations");
     std::print("\t{}", to_string(rgb_color::red));
     std::print(", {}", to_string(rgb_color::blue));
     std::print(", {}", to_string(rgb_color::yellow));
-    std::print(
-        ", {}", to_string(rgb_color::violet)
-    ); //"purple" because it is annotated as the canonical enumerator for this value
+    std::print(", {}", to_string(rgb_color::violet)); //"purple", the canonical enumerator for this value
     std::println();
     std::print("\t{}", to_string(static_cast<rgb_color>(255)));      //255 = 0x0000FF => "blue"
     std::print(", {}", to_string(static_cast<rgb_color>(0x800080))); //"purple" again
@@ -104,6 +116,25 @@ int main()
     std::print(", {:i:}", byte); //"42"
     std::println();
     std::print("\t{0:sq} ({0:i:#04x})", ink_color::cyan); //"ink_color::cyan (0x00)"
+    std::println();
+    std::print("\t{0:sq} ({0})", formats_t{}.test()); //"test_enum::test2 (0b10)"
+    std::println();
+    std::println("std::format for unscoped enumerations");
+    
+    enum [[=formatted]] { buffer_size = 1024 };
+
+    std::print("\t{0:sq} = {0:iu}", buffer_size); //implementation defined, e.g.: "main()::<unnamed enum>::buffer_size = 1024"
+    std::println();
+
+    enum [[=formatted_with_default("iq:03b")]] flags {
+        read   = 1 << 0,
+        write  = 1 << 1,
+        except = 1 << 2,
+    };
+
+    std::print("\t{}", static_cast<flags>(read | except)); //"flags::101"
+    std::print(", {:sq}", write); //"flags::write"
+    std::print(", {:i}",  write); //"2"
     std::println();
 
     return 0;
