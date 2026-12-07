@@ -71,7 +71,7 @@ namespace beman::enum_formatting::unexported {
 
     consteval bool is_annotated_as_formattable(std::meta::info candidate)
     {
-        return !annotations_of_with_template(candidate, ^^::beman::enum_formatting::annotations::basic_formattable_with_default)
+        return !annotations_of_with_template(candidate, ^^::beman::enum_formatting::annotations::basic_formatted_with_default)
                     .empty();
     }
 

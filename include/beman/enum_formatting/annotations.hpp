@@ -12,7 +12,7 @@
 
 namespace beman::enum_formatting::inline annotations {
     template<typename RepresentationCharT, typename FormatSpecifierCharT = char>
-    struct basic_formattable_with_default {
+    struct basic_formatted_with_default {
     private:
         template<typename T, std::size_t N>
         using array_reference_t = T (&)[N];
@@ -27,31 +27,31 @@ namespace beman::enum_formatting::inline annotations {
         std::size_t do_not_enter;
 
         template<std::size_t N>
-        consteval explicit basic_formattable_with_default(array_reference_t<const FormatSpecifierCharT, N> format_spec)
+        consteval explicit basic_formatted_with_default(array_reference_t<const FormatSpecifierCharT, N> format_spec)
             : please_use_other_door{std::define_static_string(format_spec)}, do_not_enter{N}
         {}
 
-        consteval basic_formattable_with_default() : basic_formattable_with_default(empty_string) {}
+        consteval basic_formatted_with_default() : basic_formatted_with_default(empty_string) {}
 
         constexpr explicit(false) operator std::basic_string_view<FormatSpecifierCharT>() const
         {
             return {please_use_other_door, do_not_enter - 1};
         }
 
-        friend constexpr bool operator==(const basic_formattable_with_default& lhs, const basic_formattable_with_default& rhs)
+        friend constexpr bool operator==(const basic_formatted_with_default& lhs, const basic_formatted_with_default& rhs)
         {
             return std::basic_string_view<FormatSpecifierCharT>{lhs} == std::basic_string_view<FormatSpecifierCharT>{rhs};
         }
     };
 
     template<typename FormatSpecifierCharT = char>
-    using formattable_with_default = basic_formattable_with_default<char, FormatSpecifierCharT>;
+    using formatted_with_default = basic_formatted_with_default<char, FormatSpecifierCharT>;
 
     template<typename FormatSpecifierCharT = char>
-    using u8formattable_with_default = basic_formattable_with_default<char8_t, FormatSpecifierCharT>;
+    using u8formatted_with_default = basic_formatted_with_default<char8_t, FormatSpecifierCharT>;
 
-    inline constexpr formattable_with_default formattable{};
-    inline constexpr u8formattable_with_default u8formattable{};
+    inline constexpr formatted_with_default formatted{};
+    inline constexpr u8formatted_with_default u8formatted{};
 
     struct canonical_annotation {};
 
