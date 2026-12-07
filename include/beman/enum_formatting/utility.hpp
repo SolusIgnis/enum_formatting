@@ -10,7 +10,7 @@
 #endif
 
 namespace beman::enum_formatting {
-    template<unexported::enumerable_scoped_enum E>
+    template<unexported::enumerable_enum E>
     bool is_enumerated_value(E value)
     {
         template for (constexpr auto enumerator : std::define_static_array(std::meta::enumerators_of(^^E)))
