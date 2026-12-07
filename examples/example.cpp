@@ -35,7 +35,7 @@ enum class[[= formatted]] ink_color : std::uint8_t {
 
 using cmyk_color = ink_color;
 
-class format_t {
+class formats_t {
 private:
     static constexpr formatted_with_default binary{"i:#b"};
 
