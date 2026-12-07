@@ -24,9 +24,9 @@ TEST_CASE("std::formatter is available only for annotated scoped enumerations", 
     enum unscoped {};
     enum class[[= formatted]] annotated {};
 
-    CHECK(std::formatted<annotated, char>);
-    CHECK_FALSE(std::formatted<unannotated, char>);
-    CHECK_FALSE(std::formatted<unscoped, char>);
+    CHECK(std::formattable<annotated, char>);
+    CHECK_FALSE(std::formattable<unannotated, char>);
+    CHECK_FALSE(std::formattable<unscoped, char>);
 }
 
 TEST_CASE("formatter parses valid specifications", "[unit][enum_formatting][formatter][parse]")
