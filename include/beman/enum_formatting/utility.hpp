@@ -1,4 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+/**
+ * @file utility.hpp
+ * @version 0.1.0
+ * @date December 8, 2026
+ *
+ * @brief Utility function template proposed for standardization.
+ */
 
 #ifndef BEMAN_ENUM_FORMATTING_UTILITY_HPP
 #define BEMAN_ENUM_FORMATTING_UTILITY_HPP

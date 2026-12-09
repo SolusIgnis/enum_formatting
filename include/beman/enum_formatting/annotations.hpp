@@ -1,4 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+/**
+ * @file annotations.hpp
+ * @version 0.1.0
+ * @date December 8, 2026
+ *
+ * @brief Annotation types and objects proposed for standardization.
+ */
 
 #ifndef BEMAN_ENUM_FORMATTING_ANNOTATIONS_HPP
 #define BEMAN_ENUM_FORMATTING_ANNOTATIONS_HPP

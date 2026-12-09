@@ -1,4 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+/**
+ * @file to_string.hpp
+ * @version 0.1.0
+ * @date December 8, 2026
+ *
+ * @brief Unexported enum stringification helper function templates.
+ * @internal
+ */
 
 #ifndef BEMAN_ENUM_FORMATTING_UNEXPORTED_TO_STRING_HPP
 #define BEMAN_ENUM_FORMATTING_UNEXPORTED_TO_STRING_HPP

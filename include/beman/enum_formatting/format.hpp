@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
-
-///@todo Handle UTF8 support.
+/**
+ * @file concepts.hpp
+ * @version 0.1.0
+ * @date December 8, 2026
+ *
+ * @brief `std::formatter` partial specialization proposed for standardization.
+ */
 
 #ifndef BEMAN_ENUM_FORMATTING_FORMAT_HPP
 #define BEMAN_ENUM_FORMATTING_FORMAT_HPP
@@ -8,7 +13,7 @@
 #ifndef BEMAN_ENUM_FORMATTING_INCLUDED_FROM_INTERFACE_UNIT
     #include "annotations.hpp"
     #include "detail_unexported/concepts.hpp"
-    #include "detail_unexported/formatter.hpp"
+    #include "detail_unexported/format_specification.hpp"
     #include "detail_unexported/to_string.hpp"
 
     #include <array>

@@ -1,4 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+/**
+ * @file format_specification.hpp
+ * @version 0.1.0
+ * @date December 8, 2026
+ *
+ * @brief Format specification parser.
+ * @internal
+ */
 
 #ifndef BEMAN_ENUM_FORMATTING_UNEXPORTED_FORMATTER_HPP
 #define BEMAN_ENUM_FORMATTING_UNEXPORTED_FORMATTER_HPP

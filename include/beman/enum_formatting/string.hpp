@@ -1,4 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+/**
+ * @file concepts.hpp
+ * @version 0.1.0
+ * @date December 8, 2026
+ *
+ * @brief Stringification function template proposed for standardization as `std::to_string` overloads.
+ */
 
 #ifndef BEMAN_ENUM_FORMATTING_STRING_HPP
 #define BEMAN_ENUM_FORMATTING_STRING_HPP

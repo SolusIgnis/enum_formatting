@@ -1,4 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+/**
+ * @file concepts.hpp
+ * @version 0.1.0
+ * @date December 8, 2026
+ *
+ * @brief Unexported `concept`s supporting enum stringification and formatting.
+ * @internal
+ */
 
 #ifndef BEMAN_ENUM_FORMATTING_UNEXPORTED_CONCEPTS_HPP
 #define BEMAN_ENUM_FORMATTING_UNEXPORTED_CONCEPTS_HPP
