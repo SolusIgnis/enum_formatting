@@ -16,8 +16,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  beman-submodule-check:
-    uses: bemanproject/infra-workflows/.github/workflows/reusable-beman-submodule-check.yml@1.7.5
+  # infra/cmake/gnu-toolchain.cmake is currently deliberately not tracking upstream.
+  #beman-submodule-check:
+  #  uses: bemanproject/infra-workflows/.github/workflows/reusable-beman-submodule-check.yml@1.7.5
 
   preset-test:
     uses: bemanproject/infra-workflows/.github/workflows/reusable-beman-preset-test.yml@1.7.5
@@ -52,15 +53,16 @@ jobs:
           ]
         }
 
-  vcpkg-ci:
-    uses: bemanproject/infra-workflows/.github/workflows/reusable-beman-vcpkg-ci.yml@1.7.5
-    with:
-      port_name: beman-enum-formatting
-      feature_combinations: |
-        [
-          {"features": {}},
-          {"features": {"modules": true}}
-        ]
+  # This uses C++23, so until upstream resolves that, it's guaranteed to break.
+  #vcpkg-ci:
+  #  uses: bemanproject/infra-workflows/.github/workflows/reusable-beman-vcpkg-ci.yml@1.7.5
+  #  with:
+  #    port_name: beman-enum-formatting
+  #    feature_combinations: |
+  #      [
+  #        {"features": {}},
+  #        {"features": {"modules": true}}
+  #      ]
 
   create-issue-when-fault:
     needs: [preset-test, build-and-test]
