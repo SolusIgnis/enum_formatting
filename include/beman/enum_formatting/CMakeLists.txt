@@ -11,7 +11,7 @@ if(BEMAN_ENUM_FORMATTING_USE_MODULES)
                     enum_formatting.hpp
                     annotations.hpp
                     detail_unexported/concepts.hpp
-                    detail_unexported/formatter.hpp
+                    detail_unexported/format_specification.hpp
                     detail_unexported/meta.hpp
                     detail_unexported/to_string.hpp
                     format.hpp
