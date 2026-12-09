@@ -15,7 +15,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 Powered by C++26 static reflection and attribute annotations, `beman.enum_formatting` provides automatic `to_string` support, seamless `std::format` integration, and type-level default formatting specifications to scoped enumerations.
 
-**Implements**: `std::to_string` overloads, `std::formatter` specializations, `std::formattable`, `std::formattable_with_default`, `std::canonical`, and `std::is_enumerated_value` proposed in [Paper # Unassigned: Initial Draft in Progress (DXXXXR0)](https://wg21.link/DXXXXR0).
+**Implements**: `std::to_string` overloads, `std::formatter` specializations, `std::formatted`, `std::formatted_with_default`, `std::basic_formatted_with_default`, `std::canonical`, and `std::is_enumerated_value` proposed in [Paper # Unassigned: Initial Draft in Progress (D0000R0)](https://wg21.link/D0000R0).
 
 **Status**: [Under development and not yet ready for production use.](https://github.com/bemanproject/beman/blob/main/docs/beman_library_maturity_model.md#under-development-and-not-yet-ready-for-production-use)
 
@@ -53,12 +53,12 @@ auto unnamed_color = to_string(no_match); //unnamed_color == "rgb_color::42"s
 
 ### Annotated Declarations
 
-By applying the `[[=beman::enum_formatting::formattable]]` annotation on the declaration, a scoped enumeration can opt into `std::format` participation.
+By applying the `[[=beman::enum_formatting::formatted]]` annotation on the declaration, an enumeration can opt into `std::format` participation.
 
 ```cpp
 using namespace beman::enum_formatting::annotations;
 
-enum class [[=formattable]] ink_color : std::uint8_t {
+enum class [[=formatted]] ink_color : std::uint8_t {
     cyan = 0,
     magenta,
     yellow,
@@ -66,12 +66,12 @@ enum class [[=formattable]] ink_color : std::uint8_t {
 };
 ```
 
-With the `[[=beman::enum_formatting::formattable_with_default(...)]]` annotation, a default format specifier can be attached to the type.
+With the `[[=beman::enum_formatting::formatted_with_default(...)]]` annotation, a default format specifier can be attached to the type.
 
 ```cpp
 using namespace beman::enum_formatting::annotations;
 
-enum class [[=formattable_with_default("i,#010b")]] byte_t : std::uint8_t {};
+enum class [[=formatted_with_default("i,#010b")]] byte_t : std::uint8_t {};
 ```
 
 ### Simple Formatting Integration
@@ -84,7 +84,7 @@ std::println("{}", ink_color::cyan); //prints "cyan"
 std::println("{}", static_cast<byte_t>(8)); //prints "0b00001000"
 ```
 
-However, `std::format("{}", color::green)` fails to compile because the `color` enumeration is not annotated as formattable.
+However, `std::format("{}", color::green)` fails to compile because the `color` enumeration is not annotated for formatting.
 
 ### Format Specifiers
 

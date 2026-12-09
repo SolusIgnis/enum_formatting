@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="mpark/wg21" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <meta name="dcterms.date" content="2026-12-07" />
+  <meta name="dcterms.date" content="2026-12-08" />
   <title>Scoped Enumeration Stringification and Annotation-Driven
 Defaultable Formatting with C++26 Static Reflection</title>
   <style>
@@ -1586,7 +1586,7 @@ and
   </tr>
   <tr>
     <td>Date:</td>
-    <td>2026-12-07</td>
+    <td>2026-12-08</td>
   </tr>
   <tr>
     <td style="vertical-align:top">Project:</td>
@@ -1865,6 +1865,9 @@ specializations for some enumeration types. To avoid potential conflicts
 with existing user-supplied formatting customizations, the proposed
 partial specialization restricts participation to enumerations annotated
 as formattable with one of the proposed annotations.</p>
+<p>This paper does not propose adding annotations to any standard
+library enumeration types; however, should the design receive favorable
+feedback, that could be a direction for future work.</p>
 <h2 data-number="3.3" id="examples"><span class="header-section-number">3.3</span> Examples<a href="#examples" class="self-link"></a></h2>
 <div class="table-wrapper">
 <table class="cmptable">
@@ -1910,16 +1913,16 @@ as formattable with one of the proposed annotations.</p>
 <span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
 <span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> log_color<span class="op">(</span>color c<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>  std<span class="op">::</span>print<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&gt;8}</span><span class="st">&quot;</span><span class="op">,</span> to_string<span class="op">(</span>c<span class="op">));</span> </span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>  std<span class="op">::</span>print<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&gt;8}</span><span class="st">&quot;</span><span class="op">,</span> to_string<span class="op">(</span>c<span class="op">));</span></span>
 <span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div></td>
 <td><div class="sourceCode" id="cb2"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> <span class="kw">class</span> <span class="op">[[=</span><span class="at">std</span><span class="op">::</span><span class="at">formatted</span><span class="op">]]</span> color <span class="op">{</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  red   <span class="op">=</span> <span class="bn">0xFF0000</span><span class="op">,</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  green <span class="op">=</span> <span class="bn">0x00FF00</span><span class="op">,</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  blue  <span class="op">=</span> <span class="bn">0x0000FF</span><span class="op">,</span> </span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  blue  <span class="op">=</span> <span class="bn">0x0000FF</span><span class="op">,</span></span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> log_color<span class="op">(</span>color c<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  std<span class="op">::</span>print<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&gt;8}</span><span class="st">&quot;</span><span class="op">,</span> c<span class="op">);</span> </span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  std<span class="op">::</span>print<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&gt;8}</span><span class="st">&quot;</span><span class="op">,</span> c<span class="op">);</span></span>
 <span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div></td>
 </tr>
 <tr>
@@ -1956,7 +1959,7 @@ as formattable with one of the proposed annotations.</p>
 <span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
 <span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> log_status<span class="op">(</span>status s<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>  std<span class="op">::</span>print<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:^14}</span><span class="st">&quot;</span><span class="op">,</span> to_string<span class="op">(</span>s<span class="op">));</span> </span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>  std<span class="op">::</span>print<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:^14}</span><span class="st">&quot;</span><span class="op">,</span> to_string<span class="op">(</span>s<span class="op">));</span></span>
 <span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div></td>
 <td><div class="sourceCode" id="cb4"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> <span class="kw">class</span> <span class="op">[[=</span><span class="at">std</span><span class="op">::</span><span class="at">formatted</span><span class="op">]]</span> status <span class="op">{</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  success                    <span class="op">=</span> <span class="dv">1</span><span class="op">,</span></span>
@@ -1966,7 +1969,7 @@ as formattable with one of the proposed annotations.</p>
 <span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
 <span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> log_status<span class="op">(</span>status s<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  std<span class="op">::</span>print<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:^14}</span><span class="st">&quot;</span><span class="op">,</span> s<span class="op">);</span> </span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  std<span class="op">::</span>print<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:^14}</span><span class="st">&quot;</span><span class="op">,</span> s<span class="op">);</span></span>
 <span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div></td>
 </tr>
 </tbody>
@@ -2584,7 +2587,7 @@ into scope with a
 declaration and performs unqualified calls:</p>
 <div class="sourceCode" id="cb15"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">namespace</span> ambiguity <span class="op">{</span></span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">enum</span> <span class="kw">class</span> status <span class="op">{</span> ok<span class="op">,</span> err <span class="op">};</span></span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">template</span><span class="op">&lt;</span><span class="kw">typename</span> E<span class="op">&gt;</span></span>
 <span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>        <span class="kw">requires</span> std<span class="op">::</span>is_scoped_enum_v<span class="op">&lt;</span>E<span class="op">&gt;</span></span>
 <span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    std<span class="op">::</span>string to_string<span class="op">(</span>E value<span class="op">)</span> <span class="op">{</span> <span class="co">/* elided for brevity */</span> <span class="op">}</span></span>
@@ -2597,7 +2600,7 @@ declaration and performs unqualified calls:</p>
 <span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a><span class="kw">namespace</span> safety <span class="op">{</span></span>
 <span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>    <span class="kw">enum</span> <span class="kw">class</span> status <span class="op">{</span> ok<span class="op">,</span> err <span class="op">};</span></span>
-<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>    std<span class="op">::</span>string to_string<span class="op">(</span>status value<span class="op">)</span> <span class="op">{</span> <span class="co">/* elided for brevity */</span> <span class="op">}</span></span>
 <span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
 <span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a></span>
@@ -3087,9 +3090,7 @@ appertains to <code class="sourceCode cpp">E</code> such that: *
 is satisfied. * <code class="sourceCode cpp">RepresentationCharT</code>
 is a character type supported by a
 <code class="sourceCode cpp">std<span class="op">::</span>meta</code>
-identifier-extraction facility. *
-<code class="sourceCode cpp">std<span class="op">::</span>formattable<span class="op">&lt;</span>std<span class="op">::</span>basic_string_view<span class="op">&lt;</span>RepresentationCharT<span class="op">&gt;,</span> FormatSpecifierCharT<span class="op">&gt;</span></code>
-is satisfied.</p>
+identifier-extraction facility.</p>
 <p>If no such annotation object appertains to
 <code class="sourceCode cpp">E</code>, the specialization is disabled,
 leaving existing and user-defined specializations unaffected. If more
@@ -3100,8 +3101,11 @@ for which
 is satisfied appertains to <code class="sourceCode cpp">E</code>, the
 instantiation of the specialization is ill-formed, regardless of the
 types of the <code class="sourceCode cpp">RepresentationCharT</code>s.
-This prevents ambiguity in determining the default format
-specification.</p>
+This prevents ambiguity in determining the default format specification.
+If
+<code class="sourceCode cpp">std<span class="op">::</span>formattable<span class="op">&lt;</span>std<span class="op">::</span>basic_string_view<span class="op">&lt;</span>RepresentationCharT<span class="op">&gt;,</span> CharT<span class="op">&gt;</span></code>
+is not satisfied, the instantiation of the specialization is
+ill-formed.</p>
 <h3 data-number="6.5.2" id="format-specification-grammar-and-semantics"><span class="header-section-number">6.5.2</span> Format-Specification Grammar
 and Semantics<a href="#format-specification-grammar-and-semantics" class="self-link"></a></h3>
 <p>The format specification when formatting an annotated enumeration is
@@ -3449,22 +3453,15 @@ repository.</p>
 <p>The implementation currently provides
 <code class="sourceCode cpp">is_enumerated_value</code>, the proposed
 <code class="sourceCode cpp">to_string</code> overloads, canonical
-enumerator selection, the annotation vocabulary, and the
+enumerator selection, the annotation vocabulary, and the proposed
 annotation-driven
 <code class="sourceCode cpp">std<span class="op">::</span>formatter</code>
-specialization for scoped enumerations.</p>
+specialization.</p>
 <p>The initial prototype was developed in Compiler Explorer, where a
 substantial collection of examples provided immediate feedback during
-exploration of the interface and its semantics. That prototype also
-demonstrates formatting unscoped enumerations, including unnamed
-enumerations. This functionality has not yet been migrated into the
-repository.</p>
-<p>The repository’s implementation has not yet been fully synchronized
-with the latest revision of this paper and should not be considered a
-complete conformant implementation. Nevertheless, its overall design and
-functionality substantially reflect the proposal. Some edge cases
-identified during preparation of the paper, as well as the
-unscoped-enumeration prototype, remain to be incorporated.</p>
+exploration of the interface and its semantics. These examples have been
+expanded into the repository’s
+<code class="sourceCode cpp">examples<span class="op">.</span>cpp</code>.</p>
 <h2 data-number="7.2" id="implementation-status"><span class="header-section-number">7.2</span> Implementation Status<a href="#implementation-status" class="self-link"></a></h2>
 <p>GCC 16.2 is currently the only compiler configuration on which the
 implementation has been successfully built and tested. An experimental

@@ -22,6 +22,28 @@ namespace beman::enum_formatting::unexported {
         }
     }
 
+    template<typename CharT>
+        requires std::same_as<CharT, char> || std::same_as<CharT, char8_t>
+    consteval auto display_string_of(std::meta::info entity)
+    {
+        if constexpr (std::same_as<CharT, char8_t>) {
+            return std::meta::u8display_string_of(entity);
+        } else {
+            return std::meta::display_string_of(entity);
+        }
+    }
+
+    template<typename CharT>
+        requires std::same_as<CharT, char> || std::same_as<CharT, char8_t>
+    consteval auto identifier_or_display_string_of(std::meta::info entity)
+    {
+        if (std::meta::has_identifier(entity)) {
+            return identifier_of(entity);
+        } else {
+            return display_string_of(entity);
+        }
+    }
+
     consteval bool is_specialization_of(std::meta::info candidate, std::meta::info primary_template)
     {
         if (!std::meta::is_template(primary_template)) {
@@ -69,7 +91,7 @@ namespace beman::enum_formatting::unexported {
         return results;
     }
 
-    consteval bool is_annotated_as_formattable(std::meta::info candidate)
+    consteval bool is_annotated_as_formatted(std::meta::info candidate)
     {
         return !annotations_of_with_template(candidate, ^^::beman::enum_formatting::annotations::basic_formatted_with_default)
                     .empty();

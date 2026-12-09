@@ -23,8 +23,8 @@
     #include <format>
 #endif
 
-template<::beman::enum_formatting::unexported::scoped_enum E, typename CharT>
-    requires ::beman::enum_formatting::unexported::annotated_as_formattable<E>
+template<::beman::enum_formatting::unexported::enumeration E, typename CharT>
+    requires ::beman::enum_formatting::unexported::annotated_as_formatted<E>
           && (std::same_as<CharT, char>
 #ifdef BEMAN_ENUM_FORMATTING_FEATURE_SUPPORT_UTF8
           ||  std::same_as<CharT, char8_t>
@@ -85,23 +85,26 @@ private:
 
         static_assert(
             !(has_narrow_format_annotations(^^E) && has_utf8_format_annotations(^^E)),
-            "'"s + std::meta::identifier_of(^^E) + "' is annotated as both narrow-character formatted and utf8 formatted."sv
+            "'"s + ::beman::enum_formatting::unexported::identifier_or_display_string_of<char>(^^E)
+                + "' is annotated as both narrow-character formatted and UTF-8 formatted."sv
         );
 
         static_assert(
             narrow_annotation_count(^^E) <= 1,
-            "Only one 'formatted' or 'formatted_with_default' annotation with the same format specifier character type may appertain to a single scoped enumeration type. '"s
-                + std::meta::identifier_of(^^E) + "' has "sv + count_to_string(narrow_annotation_count(^^E)) + "."sv
+            "Only one 'formatted' or 'formatted_with_default' annotation with the same format specifier character type may appertain to a single enumeration type. '"s
+                + ::beman::enum_formatting::unexported::identifier_or_display_string_of<char>(^^E) + "' has "sv
+                + count_to_string(narrow_annotation_count(^^E)) + "."sv
         );
 
         static_assert(
             utf8_annotation_count(^^E) <= 1,
             "Only one 'u8formatted' or 'u8formatted_with_default' annotation with the same format specifier character type may appertain to a single scoped enumeration type. '"s
-                + std::meta::identifier_of(^^E) + "' has "sv + count_to_string(utf8_annotation_count(^^E)) + "."sv
+                + ::beman::enum_formatting::unexported::identifier_or_display_string_of<char>(^^E) + "' has "sv
+                + count_to_string(utf8_annotation_count(^^E)) + "."sv
         );
 
 #ifndef BEMAN_ENUM_FORMATTING_FEATURE_SUPPORT_UTF8
-        static_assert(!has_utf8_format_annotations(^^E), "std::format does not currently support formatting utf8 strings.");
+        static_assert(!has_utf8_format_annotations(^^E), "std::format does not currently support formatting UTF-8 strings.");
 #endif
     }
 
@@ -133,7 +136,8 @@ private:
             }
         } catch (const std::format_error& error) {
             throw std::format_error(
-                "Invalid default format specification annotated onto '" + std::string{std::meta::identifier_of(^^E)}
+                "Invalid default format specification annotated onto '"
+                + std::string{::beman::enum_formatting::unexported::identifier_or_display_string_of<char>(^^E)}
                 + "': " + error.what()
             );
         }
@@ -217,7 +221,7 @@ public:
                 out = std::format_to(
                     out,
                     make_qualification_format_prefix(),
-                    ::beman::enum_formatting::unexported::identifier_of<representation_character_type>(^^E)
+                    ::beman::enum_formatting::unexported::identifier_or_display_string_of<representation_character_type>(^^E)
                 );
 
                 ctx.advance_to(out);
@@ -225,7 +229,7 @@ public:
             return std::formatter<std::underlying_type_t<E>, CharT>::format(std::to_underlying(value), ctx);
         } else if (representation_ == representation::type) {
             return std::formatter<std::basic_string_view<representation_character_type>, CharT>::format(
-                ::beman::enum_formatting::unexported::identifier_of<representation_character_type>(^^E), ctx
+                ::beman::enum_formatting::unexported::identifier_or_display_string_of<representation_character_type>(^^E), ctx
             );
         } else {
             std::unreachable();
