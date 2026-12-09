@@ -99,7 +99,7 @@ namespace beman::enum_formatting::unexported {
         return results;
     }
 
-    consteval bool is_annotated_as_formatted(std::meta::info candidate)
+    consteval bool is_annotated_for_formatting(std::meta::info candidate)
     {
         return !annotations_of_with_template(candidate, ^^::beman::enum_formatting::annotations::basic_formatted_with_default)
                     .empty();

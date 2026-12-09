@@ -29,7 +29,7 @@
 #endif
 
 template<::beman::enum_formatting::unexported::enumeration E, typename CharT>
-    requires ::beman::enum_formatting::unexported::annotated_as_formatted<E>
+    requires ::beman::enum_formatting::unexported::annotated_for_formatting<E>
           && (std::same_as<CharT, char>
 #ifdef BEMAN_ENUM_FORMATTING_FEATURE_SUPPORT_UTF8
           ||  std::same_as<CharT, char8_t>

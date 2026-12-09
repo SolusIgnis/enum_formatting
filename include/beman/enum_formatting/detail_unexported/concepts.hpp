@@ -19,23 +19,83 @@
 #endif
 
 namespace beman::enum_formatting::unexported {
+    /**
+     * @brief `enumeration`: Determines whether a type is an enumeration type.
+     *
+     * @tparam T The type to check.
+     *
+     * @details This concept is satisfied if static reflection reports the type is an enumeration.
+     * @internal
+     */
     template<typename T>
     concept enumeration = std::meta::is_enum_type(^^T);
 
+    /**
+     * @brief `scoped_enum`: Determines whether a type is a scoped enumeration type.
+     *
+     * @tparam T The type to check.
+     *
+     * @details This concept is satisfied if static reflection reports the type is a scoped enumeration.
+     * @internal
+     */
     template<typename T>
     concept scoped_enum = enumeration<T> && std::meta::is_scoped_enum_type(^^T);
 
+    /**
+     * @brief `unscoped_enum`: Determines whether a type is an unscoped enumeration type.
+     *
+     * @tparam T The type to check.
+     *
+     * @details This concept is satisfied if the type satisfies `enumeration` but static reflection reports the type is not a scoped enumeration.
+     * @internal
+     */
+    template<typename T>
+    concept unscoped_enum = enumeration<T> && !std::meta::is_scoped_enum_type(^^T);
+
+    /**
+     * @brief `enumerable_enum`: Determines whether a type is an enumeration type that is enumerable at the point of the check.
+     *
+     * @tparam T The type to check.
+     *
+     * @details This concept is satisfied if the type satisfies `enumeration` and static reflection reports the type is enumerable.
+     * @internal
+     */
     template<typename T>
     concept enumerable_enum = enumeration<T> && std::meta::is_enumerable_type(^^T);
 
+    /**
+     * @brief `enumerable_scoped_enum`: Determines whether a type is a scoped enumeration type that is enumerable at the point of the check.
+     *
+     * @tparam T The type to check.
+     *
+     * @details This concept is satisfied if the type satisfies both `scoped_enum` and `enumerable_enum`.
+     * @internal
+     */
     template<typename T>
     concept enumerable_scoped_enum = enumerable_enum<T> && scoped_enum<T>;
 
+    /**
+     * @brief `annotated_with`: Determines whether at least one annotation of a specified type appertains to a type's declaration.
+     *
+     * @tparam T The type to check.
+     * @tparam Annotation The annotation type to match.
+     *
+     * @details This concept is satisfied if static reflection reports the sequence of annotations of `T` with type `Annotation` is not empty.
+     * @internal
+     */
     template<typename T, typename Annotation>
     concept annotated_with = (!std::meta::annotations_of_with_type(^^T, ^^Annotation).empty());
 
+    /**
+     * @brief `annotated_for_formatting`: Determines whether a type is annotated to enable formatting.
+     *
+     * @tparam T The type to check.
+     *
+     * @details This concept is satisfied if the type has at least one formatting annotation from the `basic_formatted_with_default` family.
+     * @internal
+     */
     template<typename T>
-    concept annotated_as_formatted = is_annotated_as_formatted(^^T);
+    concept annotated_for_formatting = is_annotated_for_formatting(^^T);
 } // namespace beman::enum_formatting::unexported
 
 #endif // BEMAN_ENUM_FORMATTING_UNEXPORTED_CONCEPTS_HPP
