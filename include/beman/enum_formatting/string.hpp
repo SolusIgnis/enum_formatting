@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 /**
- * @file concepts.hpp
+ * @file string.hpp
  * @version 0.1.0
  * @date December 8, 2026
  *
@@ -18,6 +18,23 @@
 #endif
 
 namespace beman::enum_formatting {
+    /**
+     * @brief `to_string`: Converts a scoped enumeration value to a `std::string`.
+     *
+     * @tparam E The enumerable scoped enumeration type.
+     *
+     * @param value The enumeration value to convert.
+     *
+     * @return A `std::string` representation of `value`.
+     *
+     * @details If `value` corresponds to one or more declared enumerators, the result is the identifier of the first
+     * matching enumerator (ordered by priority tier and then declaration).
+     *
+     * If `value` does not correspond to a declared enumerator, the result is the underlying value converted to a string
+     * and qualified by the enumeration type name.
+     *
+     * @see std::to_string
+     */
     template<unexported::enumerable_scoped_enum E>
     constexpr std::string to_string(E value)
     {
