@@ -17,6 +17,7 @@
     #include "meta.hpp"
 
     #include <algorithm>
+    #include <cstdint>
     #include <functional>
     #include <meta>
     #include <string>
