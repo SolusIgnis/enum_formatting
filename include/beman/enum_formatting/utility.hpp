@@ -17,6 +17,18 @@
 #endif
 
 namespace beman::enum_formatting {
+    /**
+     * @brief `is_enumerated_value`: Determines whether an enumeration value corresponds to a declared enumerator.
+     *
+     * @tparam E The enumerable enumeration type.
+     *
+     * @param value The enumeration value to check.
+     *
+     * @return `true` if `value` corresponds to at least one declared enumerator; otherwise, `false`.
+     *
+     * @details This metafunction evaluates to `true` if and only if `value` compares equal to the value of at least one
+     * enumerator declared by `E`.
+     */
     template<unexported::enumerable_enum E>
     bool is_enumerated_value(E value)
     {
