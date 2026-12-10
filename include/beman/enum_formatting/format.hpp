@@ -213,9 +213,10 @@ public:
             bool qualified_name = qualification_ == qualification::qualified; //Only qualify the name when explicitly requested.
             bool qualified_fallback = qualification_ != qualification::unqualified; //Qualify the fallback by default.
 
+            using ::beman::enum_formatting::unexported::fallback_rule;
             return std::formatter<std::basic_string_view<representation_character_type>, CharT>::format(
                 ::beman::enum_formatting::unexported::to_string<representation_character_type>(
-                    value, qualified_name, qualified_fallback
+                    value, qualified_name, qualified_fallback ? fallback_rule::qualified : fallback_rule::unqualified
                 ),
                 ctx
             );

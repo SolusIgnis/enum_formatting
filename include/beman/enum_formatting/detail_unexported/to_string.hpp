@@ -43,10 +43,16 @@ namespace beman::enum_formatting::unexported {
         return narrow;
     }
 
+    enum class fallback_rule : std::uint8_t {
+        empty,
+        qualified,
+        unqualified,
+    };
+
     template<typename CharT, unexported::enumerable_enum E>
         requires std::same_as<CharT, char> || std::same_as<CharT, char8_t>
     constexpr std::basic_string<CharT>
-        to_string(E value, bool use_qualified_name = false, bool use_qualified_fallback = true, bool use_empty_fallback = false)
+        to_string(E value, bool use_qualified_name = false, fallback_rule fallback = fallback_rule::qualified)
     {
         constexpr auto scope_operator = std::invoke([] consteval {
             if constexpr (std::same_as<CharT, char8_t>) {
@@ -70,9 +76,9 @@ namespace beman::enum_formatting::unexported {
             }
         }
 
-        if (use_empty_fallback) {
+        if (fallback == fallback_rule::empty) {
             return {};
-        } else if (use_qualified_fallback) {
+        } else if (fallback == fallback_rule::qualified) {
             return std::basic_string<CharT>{} + identifier_or_display_string_of<CharT>(^^E) + scope_operator
                  + str_convert<CharT>(std::to_string(std::to_underlying(value)));
         } else {
