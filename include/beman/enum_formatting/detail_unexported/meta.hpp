@@ -166,8 +166,9 @@ namespace beman::enum_formatting::unexported {
      */
     consteval auto annotations_of_with_template(std::meta::info entity, std::meta::info annotation_template)
     {
-        return std::meta::annotations_of(entity)
-             | std::views::filter([&annotation_template] (auto annotation) { return is_specialization_of(annotation, annotation_template); })
+        return std::meta::annotations_of(entity) | std::views::filter([&annotation_template](auto annotation) {
+                   return is_specialization_of(annotation, annotation_template);
+               })
              | std::ranges::to<std::vector>();
     }
 
