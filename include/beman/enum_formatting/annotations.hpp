@@ -47,7 +47,7 @@ namespace beman::enum_formatting::inline annotations {
         const std::add_pointer_t<const FormatSpecifierCharT> please_use_other_door; ///< @internal
         std::size_t do_not_enter;                                                   ///< @internal
 
-        ///@brief Constructs an annotation from a string literal or character array.
+        ///@brief Constructs an annotation from a null-terminated character array.
         template<std::size_t N>
         consteval explicit basic_formatted_with_default(array_reference_t<const FormatSpecifierCharT, N> format_spec)
             : please_use_other_door{std::define_static_string(format_spec)}, do_not_enter{N}
