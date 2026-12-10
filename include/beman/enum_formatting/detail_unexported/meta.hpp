@@ -15,7 +15,9 @@
     #include "../annotations.hpp"
 
     #include <meta>
+    #include <ranges>
     #include <string_view>
+    #include <vector>
 #endif
 
 namespace beman::enum_formatting::unexported {
@@ -164,16 +166,9 @@ namespace beman::enum_formatting::unexported {
      */
     consteval auto annotations_of_with_template(std::meta::info entity, std::meta::info annotation_template)
     {
-        auto annotations = std::meta::annotations_of(entity);
-        decltype(annotations) results;
-
-        for (auto annotation : annotations) {
-            if (is_specialization_of(annotation, annotation_template)) {
-                results.push_back(annotation);
-            }
-        }
-
-        return results;
+        return std::meta::annotations_of(entity)
+             | std::views::filter([&annotation_template] (auto annotation) { return is_specialization_of(annotation, annotation_template); })
+             | std::ranges::to<std::vector>();
     }
 
     /**
