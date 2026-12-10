@@ -111,7 +111,7 @@ namespace beman::enum_formatting::unexported {
      * @details This metafunction normalizes annotations, variables, objects, and types to their core, dealiased
      * types representation, stripped of top-level cv and reference qualifiers, checks if that reflected entity
      * has template arguments (i.e., specializes a template), and checks that its template is `primary_template`.
-     * 
+     *
      * @note Alias templates and partial specializations are not supported as `primary_template` and `candidate` due to limitations of Static Reflection as of C++26.
      *
      * @internal
