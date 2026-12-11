@@ -18,7 +18,7 @@
 
 namespace beman::enum_formatting {
     /**
-     * @brief `is_enumerated_value`: Determines whether an enumeration value corresponds to a declared enumerator.
+     * @brief Determines whether an enumeration value corresponds to a declared enumerator.
      *
      * @tparam E The enumerable enumeration type.
      *

@@ -19,7 +19,7 @@
 
 namespace beman::enum_formatting {
     /**
-     * @brief `to_string`: Converts a scoped enumeration value to a `std::string`.
+     * @brief Converts a scoped enumeration value to a `std::string`.
      *
      * @tparam E The enumerable scoped enumeration type.
      *

@@ -19,7 +19,7 @@
 
 namespace beman::enum_formatting::inline annotations {
     /**
-     * @brief `basic_formatted_with_default`: An annotation type specifying a default format specification.
+     * @brief An annotation type specifying a default format specification.
      *
      * @tparam RepresentationCharT The character type used to represent the annotated type for formatting.
      * @tparam FormatSpecifierCharT The character type used by the format specification string (defaults to `char`).
@@ -93,7 +93,7 @@ namespace beman::enum_formatting::inline annotations {
      */
 
     /**
-     * @brief `formatted_with_default`: A convenience alias specifying `char` as the representation character type.
+     * @brief A convenience alias specifying `char` as the representation character type.
      *
      * @tparam FormatSpecifierCharT The character type used by the format specification string (defaults to `char`).
      */
@@ -101,7 +101,7 @@ namespace beman::enum_formatting::inline annotations {
     using formatted_with_default = basic_formatted_with_default<char, FormatSpecifierCharT>;
 
     /**
-     * @brief `u8formatted_with_default`: A convenience alias specifying `char8_t` as the representation character type.
+     * @brief A convenience alias specifying `char8_t` as the representation character type.
      *
      * @tparam FormatSpecifierCharT The character type used by the format specification string (defaults to `char`).
      */

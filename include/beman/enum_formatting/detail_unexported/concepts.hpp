@@ -20,7 +20,7 @@
 
 namespace beman::enum_formatting::unexported {
     /**
-     * @brief `enumeration`: Determines whether a type is an enumeration type.
+     * @brief Determines whether a type is an enumeration type.
      *
      * @tparam T The type to check.
      *
@@ -31,7 +31,7 @@ namespace beman::enum_formatting::unexported {
     concept enumeration = std::meta::is_enum_type(^^T);
 
     /**
-     * @brief `scoped_enum`: Determines whether a type is a scoped enumeration type.
+     * @brief Determines whether a type is a scoped enumeration type.
      *
      * @tparam T The type to check.
      *
@@ -42,7 +42,7 @@ namespace beman::enum_formatting::unexported {
     concept scoped_enum = enumeration<T> && std::meta::is_scoped_enum_type(^^T);
 
     /**
-     * @brief `unscoped_enum`: Determines whether a type is an unscoped enumeration type.
+     * @brief Determines whether a type is an unscoped enumeration type.
      *
      * @tparam T The type to check.
      *
@@ -53,7 +53,7 @@ namespace beman::enum_formatting::unexported {
     concept unscoped_enum = enumeration<T> && !std::meta::is_scoped_enum_type(^^T);
 
     /**
-     * @brief `enumerable_enum`: Determines whether a type is an enumeration type that is enumerable at the point of the check.
+     * @brief Determines whether a type is an enumeration type that is enumerable at the point of the check.
      *
      * @tparam T The type to check.
      *
@@ -64,7 +64,7 @@ namespace beman::enum_formatting::unexported {
     concept enumerable_enum = enumeration<T> && std::meta::is_enumerable_type(^^T);
 
     /**
-     * @brief `enumerable_scoped_enum`: Determines whether a type is a scoped enumeration type that is enumerable at the point of the check.
+     * @brief Determines whether a type is a scoped enumeration type that is enumerable at the point of the check.
      *
      * @tparam T The type to check.
      *
@@ -75,7 +75,7 @@ namespace beman::enum_formatting::unexported {
     concept enumerable_scoped_enum = enumerable_enum<T> && scoped_enum<T>;
 
     /**
-     * @brief `annotated_with`: Determines whether at least one annotation of a specified type appertains to a type's declaration.
+     * @brief Determines whether at least one annotation of a specified type appertains to a type's declaration.
      *
      * @tparam T The type to check.
      * @tparam Annotation The annotation type to match.
@@ -87,7 +87,7 @@ namespace beman::enum_formatting::unexported {
     concept annotated_with = (!std::meta::annotations_of_with_type(^^T, ^^Annotation).empty());
 
     /**
-     * @brief `annotated_for_formatting`: Determines whether a type is annotated to enable formatting.
+     * @brief Determines whether a type is annotated to enable formatting.
      *
      * @tparam T The type to check.
      *

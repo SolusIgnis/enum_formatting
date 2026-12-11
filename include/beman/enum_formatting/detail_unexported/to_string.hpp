@@ -26,7 +26,7 @@
 
 namespace beman::enum_formatting::unexported {
     /**
-     * @brief `str_convert`: Converts a narrow string into a string of the target character type.
+     * @brief Converts a narrow string into a string of the target character type.
      *
      * @tparam TargetCharT The character type of the resulting string.
      *
@@ -53,7 +53,7 @@ namespace beman::enum_formatting::unexported {
     }
 
     /**
-     * @brief `str_convert<char>`: Returns the narrow string without character conversion.
+     * @brief Returns the narrow string without character conversion.
      *
      * @param narrow Narrow string to return.
      * @return A copy of `narrow`.
@@ -82,7 +82,7 @@ namespace beman::enum_formatting::unexported {
     };
 
     /**
-     * @brief `to_string`: Converts an enumeration value to a string.
+     * @brief Converts an enumeration value to a string.
      *
      * @tparam CharT The character type of the resulting string (`char` or `char8_t`).
      * @tparam E The enumerable enumeration type.

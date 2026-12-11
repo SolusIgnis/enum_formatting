@@ -22,7 +22,7 @@
 
 namespace beman::enum_formatting::unexported {
     /**
-     * @brief `identifier_of`: Obtains the identifier of a reflected entity using a specified character type.
+     * @brief Obtains the identifier of a reflected entity using a specified character type.
      *
      * @tparam CharT The character type of the identifier obtained (`char` or `char8_t`).
      *
@@ -49,7 +49,7 @@ namespace beman::enum_formatting::unexported {
     }
 
     /**
-     * @brief `display_string_of`: Obtains the display string of a reflected entity using a specified character type.
+     * @brief Obtains the display string of a reflected entity using a specified character type.
      *
      * @tparam CharT The character type of the display string obtained (`char` or `char8_t`).
      *
@@ -74,7 +74,7 @@ namespace beman::enum_formatting::unexported {
     }
 
     /**
-     * @brief `identifier_or_display_string_of`: Obtains the identifier or display string of a reflected entity.
+     * @brief Obtains the identifier or display string of a reflected entity.
      *
      * @tparam CharT The character type of the identifier or display string obtained (`char` or `char8_t`).
      *
@@ -101,7 +101,7 @@ namespace beman::enum_formatting::unexported {
     }
 
     /**
-     * @brief `is_specialization_of`: Determines whether a reflected entity represents a specialization of a specified primary template.
+     * @brief Determines whether a reflected entity represents a specialization of a specified primary template.
      *
      * @param candidate The reflection of a type, annotation, variable, or object to test.
      * @param primary_template The reflection of the primary template to match.
@@ -152,7 +152,7 @@ namespace beman::enum_formatting::unexported {
     }
 
     /**
-     * @brief `annotations_of_with_template`: Collects all annotations on a reflected entity that specialize a given template.
+     * @brief Collects all annotations on a reflected entity that specialize a given template.
      *
      * @param entity The reflection of the entity whose annotations are queried.
      * @param annotation_template The reflection of the primary annotation template to match.
@@ -173,7 +173,7 @@ namespace beman::enum_formatting::unexported {
     }
 
     /**
-     * @brief `is_annotated_for_formatting`: Determines whether a reflected entity has an annotation enabling formatting.
+     * @brief Determines whether a reflected entity has an annotation enabling formatting.
      *
      * @param candidate The reflection of the entity whose annotations are examined.
      *
@@ -190,7 +190,7 @@ namespace beman::enum_formatting::unexported {
     }
 
     /**
-     * @brief `enumerators_of_by_tier`: Obtains the enumerators of an enumeration partitioned by priority tier.
+     * @brief Obtains the enumerators of an enumeration partitioned by priority tier.
      *
      * @param reflected_enumeration The reflection of the enumeration whose enumerators are obtained.
      *
