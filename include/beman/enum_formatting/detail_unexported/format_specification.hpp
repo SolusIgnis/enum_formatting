@@ -109,6 +109,8 @@ namespace beman::enum_formatting::unexported {
             using enum consumption_signal;
 
             switch (state_) {
+                case invalid_representation:
+                    [[fallthrough]];
                 case invalid_qualification:
                     [[fallthrough]];
                 case unexpected_specifier:
