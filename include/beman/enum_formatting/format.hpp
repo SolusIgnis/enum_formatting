@@ -326,6 +326,7 @@ private:
         }
     }
 };
+
 /**
  * @fn static consteval format_defaults_t get_validated_defaults()
  *
