@@ -109,12 +109,13 @@ namespace beman::enum_formatting::unexported {
      * @brief Determines whether a type is annotated to enable formatting.
      *
      * @tparam T The type to check.
+     * @tparam CharT The character type of the `std::formatter` specialization.
      *
      * @details This concept is satisfied if the type has at least one formatting annotation from the `basic_formatted_with_default` family.
      *
      * @internal
      */
-    template<typename T>
+    template<typename T, typename CharT>
     concept annotated_for_formatting = is_annotated_for_formatting(^^T);
 } // namespace beman::enum_formatting::unexported
 

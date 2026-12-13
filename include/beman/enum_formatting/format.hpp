@@ -64,7 +64,7 @@
  * @see std::formatter
  */
 template<::beman::enum_formatting::unexported::enumeration E, typename CharT>
-    requires ::beman::enum_formatting::unexported::annotated_for_formatting<E>
+    requires ::beman::enum_formatting::unexported::annotated_for_formatting<E, CharT>
               && (std::formattable<std::basic_string_view<char>, CharT>
                   || std::formattable<std::basic_string_view<char8_t>, CharT>)
 struct std::formatter<E, CharT>
