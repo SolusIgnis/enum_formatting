@@ -317,6 +317,7 @@ namespace beman::enum_formatting::unexported {
             }
         }
     };
+
     /**
      * @fn constexpr explicit format_specification::format_specification(std::basic_string_view<CharT> specifiers)
      *
