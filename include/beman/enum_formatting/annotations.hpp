@@ -70,7 +70,7 @@ namespace beman::enum_formatting::inline annotations {
     };
 
     /**
-     * @fn consteval explicit basic_formatted_with_default(array_reference_t<const FormatSpecifierCharT, N> format_spec)
+     * @fn consteval explicit basic_formatted_with_default::basic_formatted_with_default(array_reference_t<const FormatSpecifierCharT, N> format_spec)
      *
      * @tparam N Array extent including the null terminator.
      *
@@ -79,12 +79,17 @@ namespace beman::enum_formatting::inline annotations {
      * @details Promotes `format_spec` to static storage.
      */
     /**
-     * @fn constexpr explicit(false) operator std::basic_string_view<FormatSpecifierCharT>() const
+     * @overload consteval basic_formatted_with_default::basic_formatted_with_default()
+     *
+     * @details Delegates to the character-array constructor using an empty c-string.
+     */
+    /**
+     * @fn constexpr explicit(false) basic_formatted_with_default::operator std::basic_string_view<FormatSpecifierCharT>() const
      *
      * @return A `std::basic_string_view<FormatSpecifierCharT>` over the format specification characters.
      */
     /**
-     * @fn friend constexpr bool operator==(const basic_formatted_with_default& lhs, const basic_formatted_with_default& rhs)
+     * @fn friend constexpr bool basic_formatted_with_default::operator==(const basic_formatted_with_default& lhs, const basic_formatted_with_default& rhs)
      *
      * @param lhs Left-hand annotation to compare.
      * @param rhs Right-hand annotation to compare.
