@@ -25,7 +25,7 @@ export {
 #include <beman/enum_formatting/utility.hpp>
 }
 
-#include <beman/enum_formatting/detail_unexported/formatter.hpp>
+#include <beman/enum_formatting/detail_unexported/format_specification.hpp>
 #include <beman/enum_formatting/detail_unexported/to_string.hpp>
 
 export {
