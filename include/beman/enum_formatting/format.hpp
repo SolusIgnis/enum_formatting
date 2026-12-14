@@ -103,8 +103,7 @@ private:
             return std::string{buffer.begin(), ptr};
         };
 
-        constexpr auto annotation_count =
-            ::beman::enum_formatting::unexported::formatting_annotations_for<CharT>(^^E).size();
+        constexpr auto annotation_count = ::beman::enum_formatting::unexported::formatting_annotations_for<CharT>(^^E).size();
 
         static_assert(
             annotation_count <= 1,
