@@ -103,7 +103,7 @@ private:
 
 #ifndef BEMAN_ENUM_FORMATTING_FEATURE_SUPPORT_UTF8
         static_assert(
-            !std::same_as<representation_character_type, char8_t>(^^E),
+            !std::same_as<representation_character_type, char8_t>,
             "std::format does not currently support formatting UTF-8 strings."
         );
 #endif
@@ -130,7 +130,7 @@ private:
         try {
             return {std::meta::extract<
                 ::beman::enum_formatting::basic_formatted_with_default<representation_character_type, CharT>
-            >(format_annotations_of<representation_character_type>(^^E).front())};
+            >(std::meta::annotations_of_with_type(^^E, ^^::beman::enum_formatting::basic_formatted_with_default<representation_character_type, CharT>).front())};
         } catch (const std::format_error& error) {
             throw std::format_error(
                 "Invalid default format specification annotated onto '"
