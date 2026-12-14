@@ -190,13 +190,11 @@ namespace beman::enum_formatting::unexported {
     consteval auto formatting_annotations_for(std::meta::info entity)
     {
         const auto matcher = [](auto candidate) consteval {
-            return std::meta::template_arguments_of(std::meta::type_of(candidate))[1]
-                == ^^FormatSpecifierCharT;
+            return std::meta::template_arguments_of(std::meta::type_of(candidate))[1] == ^^FormatSpecifierCharT;
         };
 
         return annotations_of_with_template(entity, ^^::beman::enum_formatting::annotations::basic_formatted_with_default)
-             | std::views::filter(matcher)
-             | std::ranges::to<std::vector>();
+             | std::views::filter(matcher) | std::ranges::to<std::vector>();
     }
 
     /**
@@ -205,7 +203,7 @@ namespace beman::enum_formatting::unexported {
      * @tparam FormatSpecifierCharT The format specifier character type of the annotation.
      * @tparam Entity The reflection of the entity to which the annotation appertains.
      *
-     * @pre The entity must have at least one formatting annotation with the specified format specifier character type. 
+     * @pre The entity must have at least one formatting annotation with the specified format specifier character type.
      *
      * @details If multiple matching annotations exist, the first annotation in declaration order
      * determines the resulting type. Annotation uniqueness must be validated separately.
@@ -213,7 +211,8 @@ namespace beman::enum_formatting::unexported {
      * @internal
      */
     template<typename FormatSpecifierCharT, std::meta::info Entity>
-    using formatting_annotation_for_t = typename [:std::meta::type_of(formatting_annotations_for<FormatSpecifierCharT>(Entity).front()):];
+    using formatting_annotation_for_t =
+        typename[:std::meta::type_of(formatting_annotations_for<FormatSpecifierCharT>(Entity).front()):];
 
     /**
      * @brief Determines whether a reflected entity has an annotation enabling formatting for a specified format specifier character type.
