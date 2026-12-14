@@ -86,34 +86,6 @@ private:
     using representation_character_type =
         ::beman::enum_formatting::unexported::formatting_representation_character_type_for_t<E, CharT>;
 
-    consteval
-    {
-        using namespace std::literals;
-
-        const auto count_to_string = [](auto count) consteval {
-            std::array<char, std::numeric_limits<decltype(count)>::digits10 + 2> buffer{};
-            auto [ptr, _] = std::to_chars(buffer.begin(), buffer.end(), count);
-
-            return std::string{buffer.begin(), ptr};
-        };
-
-        constexpr auto annotation_count = ::beman::enum_formatting::unexported::formatting_annotations_for<CharT>(^^E).size();
-
-        static_assert(
-            annotation_count <= 1,
-            "Only one 'basic_formatted_with_default' formatting annotation with the same format specifier character type may appertain to a single enumeration type. '"s
-                + ::beman::enum_formatting::unexported::identifier_or_display_string_of<char>(^^E) + "' has "sv
-                + count_to_string(annotation_count) + "."sv
-        );
-
-#ifndef BEMAN_ENUM_FORMATTING_FEATURE_SUPPORT_UTF8
-        static_assert(
-            !std::same_as<representation_character_type, char8_t>,
-            "std::format does not currently support formatting UTF-8 strings."
-        );
-#endif
-    }
-
     /**
      * @brief `format_defaults_t`: Holds the parsed default format specification and its parse context.
      *
