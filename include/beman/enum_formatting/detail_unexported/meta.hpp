@@ -197,6 +197,32 @@ namespace beman::enum_formatting::unexported {
              | std::views::filter(matcher) | std::ranges::to<std::vector>();
     }
 
+    template<typename FormatSpecifierCharT>
+    consteval auto formatting_annotation_for(std::meta::info entity)
+    {
+        using namespace std::literals;
+
+        const auto count_to_string = [](auto count) consteval {
+            std::array<char, std::numeric_limits<decltype(count)>::digits10 + 2> buffer{};
+            auto [ptr, _] = std::to_chars(buffer.begin(), buffer.end(), count);
+
+            return std::string{buffer.begin(), ptr};
+        };
+        
+        const auto annotations = formatting_annotations_for<FormatSpecifierCharT>(entity);
+
+        if (const auto annotation_count = annotations.size(); annotation_count > 1) {
+            throw std::meta::exception(
+                "No more than one 'basic_formatted_with_default' formatting annotation with the same format specifier character type may appertain to a single enumeration type. '"s
+                    + ::beman::enum_formatting::unexported::identifier_or_display_string_of<char>(entity) + "' has "sv
+                    + count_to_string(annotation_count) + "."sv,
+                entity
+            );
+        }
+
+        return annotations.front();
+    }
+
     /**
      * @brief Obtains the type of a formatting annotation on a reflected entity for a specified format specifier character type.
      *
@@ -210,9 +236,26 @@ namespace beman::enum_formatting::unexported {
      *
      * @internal
      */
-    template<typename FormatSpecifierCharT, std::meta::info Entity>
+    template<typename Entity, typename FormatSpecifierCharT>
     using formatting_annotation_for_t =
-        typename[:std::meta::type_of(formatting_annotations_for<FormatSpecifierCharT>(Entity).front()):];
+        typename[:std::meta::type_of(formatting_annotations_for<FormatSpecifierCharT>(^^Entity).front()):];
+
+    /**
+     * @brief Obtains the representation character type of a formatting annotation on a reflected entity for a specified format specifier character type.
+     *
+     * @tparam FormatSpecifierCharT The format specifier character type of the annotation.
+     * @tparam Entity The reflection of the entity to which the annotation appertains.
+     *
+     * @pre The entity must have at least one formatting annotation with the specified format specifier character type.
+     *
+     * @details If multiple matching annotations exist, the first annotation in declaration order
+     * determines the resulting type. Annotation uniqueness must be validated separately.
+     *
+     * @internal
+     */
+    template<typename Entity, typename FormatSpecifierCharT>
+    using formatting_representation_character_type_for_t =
+        typename formatting_annotation_for_t<Entity, FormatSpecifierCharT>::representation_character_type;
 
     /**
      * @brief Determines whether a reflected entity has an annotation enabling formatting for a specified format specifier character type.

@@ -65,32 +65,18 @@
  */
 template<::beman::enum_formatting::unexported::enumeration E, typename CharT>
     requires ::beman::enum_formatting::unexported::annotated_for_formatting<E, CharT>
-              && (std::formattable<std::basic_string_view<char>, CharT>
-                  || std::formattable<std::basic_string_view<char8_t>, CharT>)
+              && std::formattable<std::basic_string_view<formatting_representation_character_type_for_t<E, CharT>>, CharT>
+              && ::beman::enum_formatting::unexported::identifier_character<formatting_representation_character_type_for_t<E, CharT>>
 struct std::formatter<E, CharT>
     : private std::formatter<
-          std::conditional_t<
-              !std::meta::annotations_of_with_type(^^E, ^^::beman::enum_formatting::formatted_with_default<CharT>).empty(),
-              std::string_view,
-              std::u8string_view
-          >,
+          std::basic_string_view<::beman::enum_formatting::unexported::formatting_representation_character_type_for_t<E, CharT>>,
           CharT
       >,
       private std::formatter<std::underlying_type_t<E>, CharT> {
 private:
-    template<::beman::enum_formatting::unexported::identifier_character RepresentationCharT>
-    static consteval auto format_annotations_of(std::meta::info enumeration)
-    {
-        return std::meta::annotations_of_with_type(
-            enumeration, ^^::beman::enum_formatting::basic_formatted_with_default<RepresentationCharT, CharT>
-        );
-    }
+    using format_specification = ::beman::enum_formatting::unexported::format_specification<CharT>;
 
-    template<::beman::enum_formatting::unexported::identifier_character RepresentationCharT>
-    static consteval bool has_format_annotations(std::meta::info enumeration)
-    {
-        return !format_annotations_of<RepresentationCharT>(enumeration).empty();
-    }
+    using representation_character_type = ::beman::enum_formatting::unexported::formatting_representation_character_type_for_t<E, CharT>;
 
     consteval
     {
@@ -103,7 +89,8 @@ private:
             return std::string{buffer.begin(), ptr};
         };
 
-        constexpr auto annotation_count = ::beman::enum_formatting::unexported::formatting_annotations_for<CharT>(^^E).size();
+        constexpr auto annotation_count =
+            ::beman::enum_formatting::unexported::formatting_annotations_for<CharT>(^^E).size();
 
         static_assert(
             annotation_count <= 1,
@@ -114,14 +101,10 @@ private:
 
 #ifndef BEMAN_ENUM_FORMATTING_FEATURE_SUPPORT_UTF8
         static_assert(
-            !has_format_annotations<char8_t>(^^E), "std::format does not currently support formatting UTF-8 strings."
+            !std::same_as<representation_character_type, char8_t>(^^E), "std::format does not currently support formatting UTF-8 strings."
         );
 #endif
     }
-
-    using format_specification = ::beman::enum_formatting::unexported::format_specification<CharT>;
-
-    using representation_character_type = std::conditional_t<has_format_annotations<char>(^^E), char, char8_t>;
 
     /**
      * @brief `format_defaults_t`: Holds the parsed default format specification and its parse context.
