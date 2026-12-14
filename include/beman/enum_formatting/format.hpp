@@ -104,7 +104,7 @@ private:
         };
 
         constexpr auto annotation_count =
-            ::beman::enum_formatting::unexported::formatting_annotations_for<CharT>(enumeration).size();
+            ::beman::enum_formatting::unexported::formatting_annotations_for<CharT>(^^E).size();
 
         static_assert(
             annotation_count <= 1,
