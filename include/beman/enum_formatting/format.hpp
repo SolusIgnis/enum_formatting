@@ -66,17 +66,20 @@
 template<::beman::enum_formatting::unexported::enumeration E, typename CharT>
     requires ::beman::enum_formatting::unexported::annotated_for_formatting<E, CharT>
               && std::formattable<std::basic_string_view<formatting_representation_character_type_for_t<E, CharT>>, CharT>
-              && ::beman::enum_formatting::unexported::identifier_character<formatting_representation_character_type_for_t<E, CharT>>
+              && ::beman::enum_formatting::unexported::
+                     identifier_character<formatting_representation_character_type_for_t<E, CharT>>
 struct std::formatter<E, CharT>
     : private std::formatter<
-          std::basic_string_view<::beman::enum_formatting::unexported::formatting_representation_character_type_for_t<E, CharT>>,
+          std::
+              basic_string_view<::beman::enum_formatting::unexported::formatting_representation_character_type_for_t<E, CharT>>,
           CharT
       >,
       private std::formatter<std::underlying_type_t<E>, CharT> {
 private:
     using format_specification = ::beman::enum_formatting::unexported::format_specification<CharT>;
 
-    using representation_character_type = ::beman::enum_formatting::unexported::formatting_representation_character_type_for_t<E, CharT>;
+    using representation_character_type =
+        ::beman::enum_formatting::unexported::formatting_representation_character_type_for_t<E, CharT>;
 
     consteval
     {
@@ -89,8 +92,7 @@ private:
             return std::string{buffer.begin(), ptr};
         };
 
-        constexpr auto annotation_count =
-            ::beman::enum_formatting::unexported::formatting_annotations_for<CharT>(^^E).size();
+        constexpr auto annotation_count = ::beman::enum_formatting::unexported::formatting_annotations_for<CharT>(^^E).size();
 
         static_assert(
             annotation_count <= 1,
@@ -101,7 +103,8 @@ private:
 
 #ifndef BEMAN_ENUM_FORMATTING_FEATURE_SUPPORT_UTF8
         static_assert(
-            !std::same_as<representation_character_type, char8_t>(^^E), "std::format does not currently support formatting UTF-8 strings."
+            !std::same_as<representation_character_type, char8_t>(^^E),
+            "std::format does not currently support formatting UTF-8 strings."
         );
 #endif
     }

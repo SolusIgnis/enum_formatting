@@ -208,7 +208,7 @@ namespace beman::enum_formatting::unexported {
 
             return std::string{buffer.begin(), ptr};
         };
-        
+
         const auto annotations = formatting_annotations_for<FormatSpecifierCharT>(entity);
 
         if (const auto annotation_count = annotations.size(); annotation_count > 1) {
