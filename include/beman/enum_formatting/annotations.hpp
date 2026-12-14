@@ -45,7 +45,7 @@ namespace beman::enum_formatting::inline annotations {
 
     public:
         ///@brief The character type used to represent the annotated type for formatting.
-        using representation_character_type   = RepresentationCharT;
+        using representation_character_type = RepresentationCharT;
 
         ///@brief The character type used by the format specification string.
         using format_specifier_character_type = FormatSpecifierCharT;
