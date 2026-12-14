@@ -135,7 +135,10 @@ private:
         try {
             return {std::meta::extract<
                 ::beman::enum_formatting::basic_formatted_with_default<representation_character_type, CharT>
-            >(std::meta::annotations_of_with_type(^^E, ^^::beman::enum_formatting::basic_formatted_with_default<representation_character_type, CharT>).front())};
+            >(std::meta::annotations_of_with_type(
+                  ^^E, ^^::beman::enum_formatting::basic_formatted_with_default<representation_character_type, CharT>
+            )
+                  .front())};
         } catch (const std::format_error& error) {
             throw std::format_error(
                 "Invalid default format specification annotated onto '"
