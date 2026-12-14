@@ -115,8 +115,8 @@ namespace beman::enum_formatting::unexported {
      *
      * @internal
      */
-    template<typename T, typename CharT>
-    concept annotated_for_formatting = is_annotated_for_formatting(^^T);
+    template<typename T, typename FormatSpecifierCharT>
+    concept annotated_for_formatting = is_formatting_annotated_for<FormatSpecifierCharT>(^^T);
 } // namespace beman::enum_formatting::unexported
 
 #endif // BEMAN_ENUM_FORMATTING_UNEXPORTED_CONCEPTS_HPP

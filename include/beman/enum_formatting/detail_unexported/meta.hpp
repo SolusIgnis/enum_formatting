@@ -173,20 +173,66 @@ namespace beman::enum_formatting::unexported {
     }
 
     /**
-     * @brief Determines whether a reflected entity has an annotation enabling formatting.
+     * @brief Collects all formatting annotations on a reflected entity with matching format specifier character types.
      *
-     * @param candidate The reflection of the entity whose annotations are examined.
+     * @tparam FormatSpecifierCharT The format specifier character type to match.
      *
-     * @return `true` if at least one annotation of `candidate` specializes `basic_formatted_with_default`; otherwise, `false`.
+     * @param entity The reflection of the entity whose annotations are queried.
      *
-     * @details This metafunction checks that at least one annotation on `candidate` is in the `basic_formatted_with_default` annotation family.
+     * @details Returns a compile-time collection of annotation reflections for annotation objects whose types
+     * specialize `beman::enum_formatting::annotations::basic_formatted_with_default` with
+     * `FormatSpecifierCharT` as their format specifier character type. The order of the annotations is
+     * preserved from the original annotation collection.
      *
      * @internal
      */
-    consteval bool is_annotated_for_formatting(std::meta::info candidate)
+    template<typename FormatSpecifierCharT>
+    consteval auto formatting_annotations_for(std::meta::info entity)
     {
-        return !annotations_of_with_template(candidate, ^^::beman::enum_formatting::annotations::basic_formatted_with_default)
-                    .empty();
+        const auto matcher = [](auto candidate) consteval {
+            return std::meta::template_arguments_of(std::meta::type_of(candidate))[1]
+                == ^^FormatSpecifierCharT;
+        };
+
+        return annotations_of_with_template(entity, ^^::beman::enum_formatting::annotations::basic_formatted_with_default)
+             | std::views::filter(matcher)
+             | std::ranges::to<std::vector>();
+    }
+
+    /**
+     * @brief Obtains the type of a formatting annotation on a reflected entity for a specified format specifier character type.
+     *
+     * @tparam FormatSpecifierCharT The format specifier character type of the annotation.
+     * @tparam Entity The reflection of the entity to which the annotation appertains.
+     *
+     * @pre The entity must have at least one formatting annotation with the specified format specifier character type. 
+     *
+     * @details If multiple matching annotations exist, the first annotation in declaration order
+     * determines the resulting type. Annotation uniqueness must be validated separately.
+     *
+     * @internal
+     */
+    template<typename FormatSpecifierCharT, std::meta::info Entity>
+    using formatting_annotation_for_t = typename [:std::meta::type_of(formatting_annotations_for<FormatSpecifierCharT>(Entity).front()):];
+
+    /**
+     * @brief Determines whether a reflected entity has an annotation enabling formatting for a specified format specifier character type.
+     *
+     * @tparam FormatSpecifierCharT The format specifier character type of the annotation.
+     *
+     * @param entity The reflection of the entity whose annotations are examined.
+     *
+     * @return `true` if at least one annotation object on `entity` specializes `basic_formatted_with_default` with `FormatSpecifierCharT` as its format specifier character type; otherwise, `false`.
+     *
+     * @details This metafunction checks that at least one annotation on `entity` is in the `basic_formatted_with_default` annotation family
+     * with its format specifier character type matching `FormatSpecifierCharT`.
+     *
+     * @internal
+     */
+    template<typename FormatSpecifierCharT>
+    consteval bool is_formatting_annotated_for(std::meta::info entity)
+    {
+        return !formatting_annotations_for<FormatSpecifierCharT>(entity).empty();
     }
 
     /**

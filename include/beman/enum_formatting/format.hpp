@@ -92,12 +92,6 @@ private:
         return !format_annotations_of<RepresentationCharT>(enumeration).empty();
     }
 
-    template<::beman::enum_formatting::unexported::identifier_character RepresentationCharT>
-    static consteval auto format_annotation_count(std::meta::info enumeration)
-    {
-        return format_annotations_of<RepresentationCharT>(enumeration).size();
-    }
-
     consteval
     {
         using namespace std::literals;
@@ -109,24 +103,13 @@ private:
             return std::string{buffer.begin(), ptr};
         };
 
-        static_assert(
-            !(has_format_annotations<char>(^^E) && has_format_annotations<char8_t>(^^E)),
-            "'"s + ::beman::enum_formatting::unexported::identifier_or_display_string_of<char>(^^E)
-                + "' is annotated as both narrow-character formatted and UTF-8 formatted."sv
-        );
+        constexpr auto annotation_count = ::beman::enum_formatting::unexported::formatting_annotations_for<CharT>(enumeration).size();
 
         static_assert(
-            format_annotation_count<char>(^^E) <= 1,
-            "Only one 'formatted' or 'formatted_with_default' annotation with the same format specifier character type may appertain to a single enumeration type. '"s
+            annotation_count <= 1,
+            "Only one 'basic_formatted_with_default' formatting annotation with the same format specifier character type may appertain to a single enumeration type. '"s
                 + ::beman::enum_formatting::unexported::identifier_or_display_string_of<char>(^^E) + "' has "sv
-                + count_to_string(format_annotation_count<char>(^^E)) + "."sv
-        );
-
-        static_assert(
-            format_annotation_count<char8_t>(^^E) <= 1,
-            "Only one 'u8formatted' or 'u8formatted_with_default' annotation with the same format specifier character type may appertain to a single scoped enumeration type. '"s
-                + ::beman::enum_formatting::unexported::identifier_or_display_string_of<char>(^^E) + "' has "sv
-                + count_to_string(format_annotation_count<char8_t>(^^E)) + "."sv
+                + count_to_string(annotation_count) + "."sv
         );
 
 #ifndef BEMAN_ENUM_FORMATTING_FEATURE_SUPPORT_UTF8
