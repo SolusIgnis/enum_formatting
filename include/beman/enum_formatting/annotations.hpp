@@ -44,6 +44,9 @@ namespace beman::enum_formatting::inline annotations {
         static constexpr c_array_t<FormatSpecifierCharT, 1> empty_string{};
 
     public:
+        using representation_character_type   = RepresentationCharT;
+        using format_specifier_character_type = FormatSpecifierCharT;
+
         const std::add_pointer_t<const FormatSpecifierCharT> please_use_other_door; ///< @internal
         std::size_t do_not_enter;                                                   ///< @internal
 
