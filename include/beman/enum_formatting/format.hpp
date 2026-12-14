@@ -65,9 +65,9 @@
  */
 template<::beman::enum_formatting::unexported::enumeration E, typename CharT>
     requires ::beman::enum_formatting::unexported::annotated_for_formatting<E, CharT>
-              && std::formattable<std::basic_string_view<formatting_representation_character_type_for_t<E, CharT>>, CharT>
+              && std::formattable<std::basic_string_view<::beman::enum_formatting::unexported::formatting_representation_character_type_for_t<E, CharT>>, CharT>
               && ::beman::enum_formatting::unexported::
-                     identifier_character<formatting_representation_character_type_for_t<E, CharT>>
+                     identifier_character<::beman::enum_formatting::unexported::formatting_representation_character_type_for_t<E, CharT>>
 struct std::formatter<E, CharT>
     : private std::formatter<
           std::
