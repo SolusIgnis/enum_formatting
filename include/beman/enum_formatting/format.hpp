@@ -87,7 +87,7 @@ private:
         ::beman::enum_formatting::unexported::formatting_representation_character_type_for_t<E, CharT>;
 
     /**
-     * @brief `format_defaults_t`: Holds the parsed default format specification and its parse context.
+     * @brief Holds the parsed default format specification and its parse context.
      *
      * @internal
      */
