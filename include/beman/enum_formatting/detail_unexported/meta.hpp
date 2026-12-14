@@ -55,7 +55,7 @@ namespace beman::enum_formatting::unexported {
      *
      * @param entity The reflection of the entity whose display string is obtained.
      *
-     * @return The display string string for `entity` in `CharT`.
+     * @return The display string for `entity` in `CharT`.
      *
      * @details This metafunction returns the display string produced by `std::meta::display_string_of` when `CharT` is `char`,
      * or by `std::meta::u8display_string_of` when `CharT` is `char8_t`.
@@ -179,6 +179,8 @@ namespace beman::enum_formatting::unexported {
      *
      * @param entity The reflection of the entity whose annotations are queried.
      *
+     * @return A collection of `std::meta::info` reflections representing the matching formatting annotations.
+     *
      * @details Returns a compile-time collection of annotation reflections for annotation objects whose types
      * specialize `beman::enum_formatting::annotations::basic_formatted_with_default` with
      * `FormatSpecifierCharT` as their format specifier character type. The order of the annotations is
@@ -197,6 +199,25 @@ namespace beman::enum_formatting::unexported {
              | std::views::filter(matcher) | std::ranges::to<std::vector>();
     }
 
+    /**
+     * @brief Obtains the unique formatting annotation on a reflected entity for a specified format specifier character type.
+     *
+     * @tparam FormatSpecifierCharT The format specifier character type to match.
+     *
+     * @param entity The reflection of the entity whose annotations are queried.
+     *
+     * @return The reflection of the matching formatting annotation.
+     *
+     * @pre At least one matching formatting annotation appertains to `entity`.
+     *
+     * @throws std::meta::exception If more than one matching formatting annotation appertains to `entity`.
+     *
+     * @details This metafunction obtains the formatting annotation on `entity` with a type specializing
+     * `basic_formatted_with_default` with `FormatSpecifierCharT` as its format specifier character type.
+     * Exactly one matching annotation must exist.
+     *
+     * @internal
+     */
     template<typename FormatSpecifierCharT>
     consteval auto formatting_annotation_for(std::meta::info entity)
     {
@@ -224,15 +245,17 @@ namespace beman::enum_formatting::unexported {
     }
 
     /**
-     * @brief Obtains the type of a formatting annotation on a reflected entity for a specified format specifier character type.
+     * @brief Obtains the type of the unique formatting annotation on an entity for a specified format specifier character type.
      *
+     * @tparam Entity The type of the entity to which the annotation appertains.
      * @tparam FormatSpecifierCharT The format specifier character type of the annotation.
-     * @tparam Entity The reflection of the entity to which the annotation appertains.
      *
      * @pre The entity must have at least one formatting annotation with the specified format specifier character type.
      *
-     * @details If multiple matching annotations exist, the first annotation in declaration order
-     * determines the resulting type. Annotation uniqueness must be validated separately.
+     * @throws std::meta::exception If more than one matching formatting annotation appertains to `Entity`.
+     *
+     * @details The resulting type is obtained from the unique annotation returned by
+     * `formatting_annotation_for`.
      *
      * @internal
      */
@@ -241,15 +264,17 @@ namespace beman::enum_formatting::unexported {
         typename[:std::meta::type_of(formatting_annotations_for<FormatSpecifierCharT>(^^Entity).front()):];
 
     /**
-     * @brief Obtains the representation character type of a formatting annotation on a reflected entity for a specified format specifier character type.
+     * @brief @brief Obtains the representation character type of the unique formatting annotation on an entity for a specified format specifier character type.
      *
+     * @tparam Entity The type of the entity to which the annotation appertains.
      * @tparam FormatSpecifierCharT The format specifier character type of the annotation.
-     * @tparam Entity The reflection of the entity to which the annotation appertains.
      *
      * @pre The entity must have at least one formatting annotation with the specified format specifier character type.
      *
-     * @details If multiple matching annotations exist, the first annotation in declaration order
-     * determines the resulting type. Annotation uniqueness must be validated separately.
+     * @throws std::meta::exception If more than one matching formatting annotation appertains to `Entity`.
+     *
+     * @details The resulting type is obtained from the unique annotation returned by
+     * `formatting_annotation_for`.
      *
      * @internal
      */

@@ -61,7 +61,8 @@ namespace beman::enum_formatting::unexported {
      *
      * @tparam T The type to check.
      *
-     * @details This concept is satisfied if the type satisfies `enumeration` but static reflection reports the type is not a scoped enumeration.
+     * @details This concept is satisfied if the type satisfies `enumeration` but static reflection reports
+     * the type is not a scoped enumeration.
      *
      * @internal
      */
@@ -73,7 +74,8 @@ namespace beman::enum_formatting::unexported {
      *
      * @tparam T The type to check.
      *
-     * @details This concept is satisfied if the type satisfies `enumeration` and static reflection reports the type is enumerable.
+     * @details This concept is satisfied if the type satisfies `enumeration` and static reflection reports
+     * the type is enumerable.
      *
      * @internal
      */
@@ -98,7 +100,8 @@ namespace beman::enum_formatting::unexported {
      * @tparam T The type to check.
      * @tparam Annotation The annotation type to match.
      *
-     * @details This concept is satisfied if static reflection reports the sequence of annotations of `T` with type `Annotation` is not empty.
+     * @details This concept is satisfied if static reflection reports the sequence of annotations of `T` with
+     * type `Annotation` is not empty.
      *
      * @internal
      */
@@ -111,7 +114,8 @@ namespace beman::enum_formatting::unexported {
      * @tparam T The type to check.
      * @tparam CharT The character type of the `std::formatter` specialization.
      *
-     * @details This concept is satisfied if the type has at least one formatting annotation from the `basic_formatted_with_default` family.
+     * @details This concept is satisfied if the type has at if at least one annotation object on `T` specializes
+     * `basic_formatted_with_default` with `FormatSpecifierCharT` as its format specifier character type.
      *
      * @internal
      */
