@@ -106,7 +106,7 @@ private:
     static consteval format_defaults_t get_validated_defaults()
     {
         try {
-            return {[:std::meta::annotations_of_with_type(^^E, ^^formatting_annotation_type).front():]};
+            return {[:std::meta::constant_of(std::meta::annotations_of_with_type(^^E, ^^formatting_annotation_type).front()):]};
         } catch (const std::format_error& error) {
             throw std::format_error(
                 "Invalid default format specification annotated onto '"
