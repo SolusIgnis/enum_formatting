@@ -106,7 +106,9 @@ private:
     ///@brief The default format specification extracted and parsed from the enumeration's annotation.
     static constexpr auto annotated_defaults = std::invoke([] consteval {
         try {
-            return format_defaults_t{[:std::meta::constant_of(std::meta::annotations_of_with_type(^^E, ^^formatting_annotation_type).front()):]};
+            return format_defaults_t{[:std::meta::constant_of(
+                                           std::meta::annotations_of_with_type(^^E, ^^formatting_annotation_type).front()
+                                       ):]};
         } catch (const std::format_error& error) {
             throw std::format_error(
                 "Invalid default format specification annotated onto '"
