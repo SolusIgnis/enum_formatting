@@ -103,7 +103,7 @@ private:
         }
     };
 
-    ///@brief Extracts and parses the default format specification from the enumeration's annotation.
+    ///@brief The default format specification extracted and parsed from the enumeration's annotation.
     static constexpr format_defaults_t annotated_defaults = std::invoke([] consteval {
         try {
             return {[:std::meta::constant_of(std::meta::annotations_of_with_type(^^E, ^^formatting_annotation_type).front()):]};
@@ -251,19 +251,6 @@ private:
     }
 };
 
-/**
- * @fn static consteval format_defaults_t get_validated_defaults()
- *
- * @return The default format specification and its corresponding parse context.
- *
- * @details Extracts the matching formatting annotation and constructs a parse context and
- * `format_specification` from its default format specification. If parsing fails, the resulting
- * `std::format_error` identifies the annotated enumeration type.
- *
- * @throws std::format_error If the annotated default format specification is invalid.
- *
- * @internal
- */
 /**
  * @fn constexpr auto parse(std::basic_format_parse_context<CharT>& caller_ctx)
  *
