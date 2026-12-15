@@ -118,7 +118,7 @@ private:
         integer, ///< The underlying integral value.
         type,    ///< The enumeration type name.
     };
-    
+
     ///@brief The *qualification* applied to a representation.
     enum class qualification : std::uint8_t {
         use_default, ///< Apply the *unspecified* qualification rules for the selected *representation*.
@@ -133,7 +133,7 @@ private:
     static constexpr auto default_qualification = qualification::use_default;
 
     representation representation_ = default_representation;
-    qualification  qualification_  = default_qualification;
+    qualification qualification_   = default_qualification;
 
 public:
     ///@brief Parses the format specification and selects the enumeration representation.
