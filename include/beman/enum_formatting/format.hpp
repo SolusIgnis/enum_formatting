@@ -83,8 +83,7 @@ struct std::formatter<E, CharT>
 private:
     using format_specification = ::beman::enum_formatting::unexported::format_specification<CharT>;
 
-    using formatting_annotation_type =
-        ::beman::enum_formatting::unexported::formatting_annotation_for_t<E, CharT>;
+    using formatting_annotation_type = ::beman::enum_formatting::unexported::formatting_annotation_for_t<E, CharT>;
 
     using representation_character_type = formatting_annotation_type::representation_character_type;
 
