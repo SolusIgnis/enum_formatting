@@ -130,7 +130,7 @@ public:
     ///@brief Parses the format specification and selects the enumeration representation.
     constexpr auto parse(std::basic_format_parse_context<CharT>& caller_ctx)
     {
-        auto default_spec_ctx = std::basic_format_parse_context<CharT>{annotated_defaults.view()};
+        auto default_spec_ctx = std::basic_format_parse_context<CharT>{annotated_defaults.view_unconsumed_specifiers()};
 
         const auto caller_spec = format_specification{caller_ctx};
 

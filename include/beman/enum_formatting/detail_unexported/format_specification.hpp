@@ -137,7 +137,7 @@ namespace beman::enum_formatting::unexported {
         [[nodiscard]] constexpr bool is_empty() const noexcept { return state_ == parser_state::empty; }
 
         ///@brief Returns a view into the unconsumed format specification.
-        [[nodiscard]] constexpr auto view() const noexcept { return specifiers_; }
+        [[nodiscard]] constexpr auto view_unconsumed_specifiers() const noexcept { return specifiers_; }
 
         ///@brief Returns the specified *representation*.
         [[nodiscard]] constexpr representation get_representation() const noexcept { return representation_; }
@@ -340,7 +340,7 @@ namespace beman::enum_formatting::unexported {
      * @return `true` if the `format_specification` contains no specifiers; otherwise, `false`.
      */
     /**
-     * @fn constexpr auto format_specification::view() const noexcept
+     * @fn constexpr auto format_specification::view_unconsumed_specifiers() const noexcept
      *
      * @return An string view over the unconsumed character sequence.
      */
