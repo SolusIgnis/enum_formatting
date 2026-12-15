@@ -83,8 +83,10 @@ struct std::formatter<E, CharT>
 private:
     using format_specification = ::beman::enum_formatting::unexported::format_specification<CharT>;
 
-    using representation_character_type =
-        ::beman::enum_formatting::unexported::formatting_representation_character_type_for_t<E, CharT>;
+    using formatting_annotation_type =
+        ::beman::enum_formatting::unexported::formatting_annotation_for_t<E, CharT>;
+
+    using representation_character_type = formatting_annotation_type::representation_character_type;
 
     /**
      * @brief Holds the parsed default format specification and its parse context.
@@ -105,12 +107,7 @@ private:
     static consteval format_defaults_t get_validated_defaults()
     {
         try {
-            return {std::meta::extract<
-                ::beman::enum_formatting::basic_formatted_with_default<representation_character_type, CharT>
-            >(std::meta::annotations_of_with_type(
-                  ^^E, ^^::beman::enum_formatting::basic_formatted_with_default<representation_character_type, CharT>
-            )
-                  .front())};
+            return {std::meta::extract<formatting_annotation_type>(std::meta::annotations_of_with_type(^^E, ^^formatting_annotation_type).front())};
         } catch (const std::format_error& error) {
             throw std::format_error(
                 "Invalid default format specification annotated onto '"
