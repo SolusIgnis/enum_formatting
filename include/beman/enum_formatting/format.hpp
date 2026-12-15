@@ -88,21 +88,6 @@ private:
 
     using representation_character_type = formatting_annotation_type::representation_character_type;
 
-    /**
-     * @brief Holds the parsed default format specification and its parse context.
-     *
-     * @internal
-     */
-    struct format_defaults_t {
-        std::basic_format_parse_context<CharT> ctx;
-        format_specification spec;
-
-        constexpr format_defaults_t(std::basic_string_view<CharT> specifiers) : ctx{specifiers}, spec{specifiers}
-        {
-            ctx.advance_to(spec.begin());
-        }
-    };
-
     ///@brief The default format specification extracted and parsed from the enumeration's annotation.
     static constexpr auto annotated_defaults = std::invoke([] consteval {
         try {
@@ -145,16 +130,13 @@ public:
     ///@brief Parses the format specification and selects the enumeration representation.
     constexpr auto parse(std::basic_format_parse_context<CharT>& caller_ctx)
     {
-        const auto& default_spec = annotated_defaults;
-        auto default_spec_ctx    = std::basic_format_parse_context<CharT>{
-            std::basic_string_view<CharT>(default_spec.begin(), default_spec.end())
-        };
+        auto default_spec_ctx = std::basic_format_parse_context<CharT>{annotated_defaults.view()};
 
         const auto caller_spec = format_specification{caller_ctx};
 
         caller_ctx.advance_to(caller_spec.begin());
 
-        auto& active_spec = caller_spec.is_empty() ? default_spec : caller_spec;
+        auto& active_spec = caller_spec.is_empty() ? annotated_defaults : caller_spec;
 
         apply_representation(active_spec);
         apply_qualification(active_spec);

@@ -136,11 +136,8 @@ namespace beman::enum_formatting::unexported {
         ///@brief Reports whether the format specification is empty.
         [[nodiscard]] constexpr bool is_empty() const noexcept { return state_ == parser_state::empty; }
 
-        ///@brief Returns an iterator to the beginning of the unconsumed format specification.
-        [[nodiscard]] constexpr auto begin() const noexcept { return specifiers_.begin(); }
-
-        ///@brief Returns an iterator to the end of the unconsumed format specification.
-        [[nodiscard]] constexpr auto end() const noexcept { return specifiers_.end(); }
+        ///@brief Returns a view into the unconsumed format specification.
+        [[nodiscard]] constexpr auto view() const noexcept { return specifiers_; }
 
         ///@brief Returns the specified *representation*.
         [[nodiscard]] constexpr representation get_representation() const noexcept { return representation_; }
@@ -343,14 +340,9 @@ namespace beman::enum_formatting::unexported {
      * @return `true` if the `format_specification` contains no specifiers; otherwise, `false`.
      */
     /**
-     * @fn constexpr auto format_specification::begin() const noexcept
+     * @fn constexpr auto format_specification::view() const noexcept
      *
-     * @return An iterator to the first unconsumed character.
-     */
-    /**
-     * @fn constexpr auto format_specification::end() const noexcept
-     *
-     * @return An iterator past the last character of the remaining format specification.
+     * @return An string view over the unconsumed character sequence.
      */
     /**
      * @fn constexpr representation format_specification::get_representation() const noexcept
