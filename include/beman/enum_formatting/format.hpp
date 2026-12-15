@@ -106,7 +106,7 @@ private:
     ///@brief The default format specification extracted and parsed from the enumeration's annotation.
     static constexpr auto annotated_defaults = std::invoke([] consteval {
         try {
-            return format_defaults_t{[:std::meta::constant_of(
+            return format_specification{[:std::meta::constant_of(
                                            std::meta::annotations_of_with_type(^^E, ^^formatting_annotation_type).front()
                                        ):]};
         } catch (const std::format_error& error) {
@@ -145,12 +145,12 @@ public:
     ///@brief Parses the format specification and selects the enumeration representation.
     constexpr auto parse(std::basic_format_parse_context<CharT>& caller_ctx)
     {
-        auto [default_spec_ctx, default_spec] = annotated_defaults;
+        const auto& default_spec = annotated_defaults;
+        auto default_spec_ctx    = std::basic_format_parse_context<CharT>{std::basic_string_view<CharT>(default_spec.begin(), default_spec.end())};
 
         const auto caller_spec = format_specification{caller_ctx};
 
         caller_ctx.advance_to(caller_spec.begin());
-        default_spec_ctx.advance_to(default_spec.begin());
 
         auto& active_spec = caller_spec.is_empty() ? default_spec : caller_spec;
 
