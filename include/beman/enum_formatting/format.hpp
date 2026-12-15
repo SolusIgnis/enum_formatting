@@ -114,15 +114,16 @@ private:
                 + "': " + error.what()
             );
         }
-    })
-        : ///@brief The format string used to prefix a *type-qualified* representation.
-          static constexpr auto qualification_format_prefix = std::invoke([] consteval {
-              if constexpr (std::same_as<CharT, char>) {
-                  return std::string_view{"{}::"};
-              } else {
-                  return std::u8string_view{u8"{}::"};
-              }
-          });
+    });
+
+    ///@brief The format string used to prefix a *type-qualified* representation.
+    static constexpr auto qualification_format_prefix = std::invoke([] consteval {
+        if constexpr (std::same_as<CharT, char>) {
+            return std::string_view{"{}::"};
+        } else {
+            return std::u8string_view{u8"{}::"};
+        }
+    });
 
     ///@brief The selected *representation* used to format an enumeration value.
     enum class representation : std::uint8_t {
