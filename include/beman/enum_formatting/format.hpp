@@ -117,14 +117,23 @@ private:
         string,  ///< The identifier of a matching enumerator, or a fallback pseudo-enumerator.
         integer, ///< The underlying integral value.
         type,    ///< The enumeration type name.
-    } representation_ = representation::string;
-
+    };
+    
     ///@brief The *qualification* applied to a representation.
     enum class qualification : std::uint8_t {
         use_default, ///< Apply the *unspecified* qualification rules for the selected *representation*.
         qualified,   ///< The formatted result is *type-qualified*.
         unqualified, ///< The formatted result is *unqualified*.
-    } qualification_ = qualification::use_default;
+    };
+
+    ///@brief Default *representation* setting.
+    static constexpr auto default_representation = representation::string;
+
+    ///@brief Default *qualification* setting.
+    static constexpr auto default_qualification = qualification::use_default;
+
+    representation representation_ = default_representation;
+    qualification  qualification_  = default_qualification;
 
 public:
     ///@brief Parses the format specification and selects the enumeration representation.
@@ -206,7 +215,7 @@ private:
     {
         switch (specification.get_representation()) {
             case format_specification::representation::unspecified:
-                //Keep the current value.
+                representation_ = default_representation;
                 break;
             case format_specification::representation::string:
                 representation_ = representation::string;
@@ -225,7 +234,7 @@ private:
     {
         switch (specification.get_qualification()) {
             case format_specification::qualification::unspecified:
-                //Keep the current value.
+                qualification_ = default_qualification;
                 break;
             case format_specification::qualification::qualified:
                 qualification_ = qualification::qualified;
@@ -282,7 +291,7 @@ private:
  * @param specification The parsed format specification.
  *
  * @details Updates the current representation when one is explicitly specified. An unspecified
- * representation leaves the current setting unchanged.
+ * representation restores the default setting.
  *
  * @internal
  */
@@ -292,7 +301,7 @@ private:
  * @param specification The parsed format specification.
  *
  * @details Updates the current qualification when one is explicitly specified. An unspecified
- * qualification leaves the current setting unchanged.
+ * qualification restores the default setting.
  *
  * @internal
  */
