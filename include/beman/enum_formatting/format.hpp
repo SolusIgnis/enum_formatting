@@ -19,6 +19,7 @@
     #include <array>
     #include <charconv>
     #include <cstdint>
+    #include <functional>
     #include <limits>
     #include <meta>
     #include <string>
@@ -103,8 +104,7 @@ private:
     };
 
     ///@brief Extracts and parses the default format specification from the enumeration's annotation.
-    static consteval format_defaults_t get_validated_defaults()
-    {
+    static constexpr format_defaults_t annotated_defaults = std::invoke([] consteval {
         try {
             return {[:std::meta::constant_of(std::meta::annotations_of_with_type(^^E, ^^formatting_annotation_type).front()):]};
         } catch (const std::format_error& error) {
@@ -114,21 +114,16 @@ private:
                 + "': " + error.what()
             );
         }
-    }
+    }):
 
-    ///@brief Creates the format string used to prefix a *type-qualified* representation.
-    static constexpr auto make_qualification_format_prefix()
-        requires std::same_as<CharT, char>
-    {
-        return std::string_view{"{}::"};
-    }
-
-    ///@brief Creates the format string used to prefix a *type-qualified* representation.
-    static constexpr auto make_qualification_format_prefix()
-        requires std::same_as<CharT, char8_t>
-    {
-        return std::u8string_view{u8"{}::"};
-    }
+    ///@brief The format string used to prefix a *type-qualified* representation.
+    static constexpr auto qualification_format_prefix = std::invoke([] consteval {
+        if constexpr (std::same_as<CharT, char>) {
+            return std::string_view{"{}::"};
+        } else {
+            return std::u8string_view{u8"{}::"};
+        }
+    });
 
     ///@brief The selected *representation* used to format an enumeration value.
     enum class representation : std::uint8_t {
@@ -148,7 +143,7 @@ public:
     ///@brief Parses the format specification and selects the enumeration representation.
     constexpr auto parse(std::basic_format_parse_context<CharT>& caller_ctx)
     {
-        auto [default_spec_ctx, default_spec] = get_validated_defaults();
+        auto [default_spec_ctx, default_spec] = annotated_defaults;
 
         const auto caller_spec = format_specification{caller_ctx};
 
@@ -203,7 +198,7 @@ public:
 
                 out = std::format_to(
                     out,
-                    make_qualification_format_prefix(),
+                    qualification_format_prefix,
                     ::beman::enum_formatting::unexported::identifier_or_display_string_of<representation_character_type>(^^E)
                 );
 
@@ -266,20 +261,6 @@ private:
  * `std::format_error` identifies the annotated enumeration type.
  *
  * @throws std::format_error If the annotated default format specification is invalid.
- *
- * @internal
- */
-/**
- * @fn static constexpr auto make_qualification_format_prefix() requires std::same_as<CharT, char>
- *
- * @return The format string `{}::`, encoded using `char`.
- *
- * @internal
- */
-/**
- * @overload static constexpr auto make_qualification_format_prefix() requires std::same_as<CharT, char8_t>
- *
- * @return The format string `{}::`, encoded using `char8_t`.
  *
  * @internal
  */
