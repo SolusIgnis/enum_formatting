@@ -143,7 +143,7 @@ public:
 
         const auto caller_spec = format_specification{caller_ctx};
 
-        caller_ctx.advance_to(caller_spec.begin());
+        caller_ctx.advance_to(caller_spec.view_unconsumed_specifiers().begin());
 
         auto& active_spec = caller_spec.is_empty() ? annotated_defaults : caller_spec;
 
