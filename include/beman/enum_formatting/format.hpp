@@ -107,8 +107,8 @@ private:
     static constexpr auto annotated_defaults = std::invoke([] consteval {
         try {
             return format_specification{[:std::meta::constant_of(
-                                           std::meta::annotations_of_with_type(^^E, ^^formatting_annotation_type).front()
-                                       ):]};
+                                              std::meta::annotations_of_with_type(^^E, ^^formatting_annotation_type).front()
+                                          ):]};
         } catch (const std::format_error& error) {
             throw std::format_error(
                 "Invalid default format specification annotated onto '"
@@ -146,7 +146,9 @@ public:
     constexpr auto parse(std::basic_format_parse_context<CharT>& caller_ctx)
     {
         const auto& default_spec = annotated_defaults;
-        auto default_spec_ctx    = std::basic_format_parse_context<CharT>{std::basic_string_view<CharT>(default_spec.begin(), default_spec.end())};
+        auto default_spec_ctx    = std::basic_format_parse_context<CharT>{
+            std::basic_string_view<CharT>(default_spec.begin(), default_spec.end())
+        };
 
         const auto caller_spec = format_specification{caller_ctx};
 
