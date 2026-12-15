@@ -261,7 +261,7 @@ namespace beman::enum_formatting::unexported {
      */
     template<typename Entity, typename FormatSpecifierCharT>
     using formatting_annotation_for_t =
-        typename[:std::meta::type_of(formatting_annotations_for<FormatSpecifierCharT>(^^Entity).front()):];
+        typename[:std::meta::type_of(formatting_annotation_for<FormatSpecifierCharT>(^^Entity)):];
 
     /**
      * @brief @brief Obtains the representation character type of the unique formatting annotation on an entity for a specified format specifier character type.
