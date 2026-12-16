@@ -20,11 +20,25 @@
 
 namespace beman::enum_formatting::unexported {
     /**
+     * @brief Determines whether a type is supported by standard identifier-extraction facilities.
+     *
+     * @tparam T The type to check.
+     *
+     * @details This concept is satisfied if `T` is `char` (supported by `std::meta::identifier_of`) or
+     * `char8_t` (supported by `std::meta::u8identifier_of`).
+     *
+     * @internal
+     */
+    template<typename T>
+    concept identifier_character = std::same_as<T, char> || std::same_as<T, char8_t>;
+
+    /**
      * @brief Determines whether a type is an enumeration type.
      *
      * @tparam T The type to check.
      *
      * @details This concept is satisfied if static reflection reports the type is an enumeration.
+     *
      * @internal
      */
     template<typename T>
@@ -36,6 +50,7 @@ namespace beman::enum_formatting::unexported {
      * @tparam T The type to check.
      *
      * @details This concept is satisfied if static reflection reports the type is a scoped enumeration.
+     *
      * @internal
      */
     template<typename T>
@@ -46,7 +61,9 @@ namespace beman::enum_formatting::unexported {
      *
      * @tparam T The type to check.
      *
-     * @details This concept is satisfied if the type satisfies `enumeration` but static reflection reports the type is not a scoped enumeration.
+     * @details This concept is satisfied if the type satisfies `enumeration` but static reflection reports
+     * the type is not a scoped enumeration.
+     *
      * @internal
      */
     template<typename T>
@@ -57,7 +74,9 @@ namespace beman::enum_formatting::unexported {
      *
      * @tparam T The type to check.
      *
-     * @details This concept is satisfied if the type satisfies `enumeration` and static reflection reports the type is enumerable.
+     * @details This concept is satisfied if the type satisfies `enumeration` and static reflection reports
+     * the type is enumerable.
+     *
      * @internal
      */
     template<typename T>
@@ -69,6 +88,7 @@ namespace beman::enum_formatting::unexported {
      * @tparam T The type to check.
      *
      * @details This concept is satisfied if the type satisfies both `scoped_enum` and `enumerable_enum`.
+     *
      * @internal
      */
     template<typename T>
@@ -80,7 +100,9 @@ namespace beman::enum_formatting::unexported {
      * @tparam T The type to check.
      * @tparam Annotation The annotation type to match.
      *
-     * @details This concept is satisfied if static reflection reports the sequence of annotations of `T` with type `Annotation` is not empty.
+     * @details This concept is satisfied if static reflection reports the sequence of annotations of `T` with
+     * type `Annotation` is not empty.
+     *
      * @internal
      */
     template<typename T, typename Annotation>
@@ -90,12 +112,15 @@ namespace beman::enum_formatting::unexported {
      * @brief Determines whether a type is annotated to enable formatting.
      *
      * @tparam T The type to check.
+     * @tparam CharT The character type of the `std::formatter` specialization.
      *
-     * @details This concept is satisfied if the type has at least one formatting annotation from the `basic_formatted_with_default` family.
+     * @details This concept is satisfied if the type has at if at least one annotation object on `T` specializes
+     * `basic_formatted_with_default` with `FormatSpecifierCharT` as its format specifier character type.
+     *
      * @internal
      */
-    template<typename T>
-    concept annotated_for_formatting = is_annotated_for_formatting(^^T);
+    template<typename T, typename FormatSpecifierCharT>
+    concept annotated_for_formatting = is_formatting_annotated_for<FormatSpecifierCharT>(^^T);
 } // namespace beman::enum_formatting::unexported
 
 #endif // BEMAN_ENUM_FORMATTING_UNEXPORTED_CONCEPTS_HPP

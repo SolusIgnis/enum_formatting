@@ -19,6 +19,7 @@
     #include <array>
     #include <charconv>
     #include <cstdint>
+    #include <functional>
     #include <limits>
     #include <meta>
     #include <string>
@@ -39,7 +40,7 @@
  * types supported by the underlying `std::formatter` for a `std::basic_string_view`.
  *
  * The annotation specifies a default format specification, which applies when the replacement field
- * contains no format specifiers. Any nom-empty format specification supplied at the call site
+ * contains no format specifiers. Any non-empty format specification supplied at the call site
  * completely replaces the annotated default. Any provided *standard format specification* is forwarded
  * to the formatter for the selected representation.
  *
@@ -54,8 +55,7 @@
  * selected *representation*.
  *
  * An enumeration type may have at most one matching formatting annotation for a given format-specifier
- * character type. Narrow-character and UTF-8 formatting annotations cannot both appertain to the same
- * enumeration type.
+ * character type.
  *
  * @note UTF-8 formatting is available only when the standard library supports formatting UTF-8 strings.
  *
@@ -65,122 +65,35 @@
  * @see std::formatter
  */
 template<::beman::enum_formatting::unexported::enumeration E, typename CharT>
-    requires ::beman::enum_formatting::unexported::annotated_for_formatting<E>
-          && (std::same_as<CharT, char>
-#ifdef BEMAN_ENUM_FORMATTING_FEATURE_SUPPORT_UTF8
-          ||  std::same_as<CharT, char8_t>
-#endif
-          )
+    requires ::beman::enum_formatting::unexported::annotated_for_formatting<E, CharT>
+              && std::formattable<
+                  std::basic_string_view<::beman::enum_formatting::unexported::
+                                             formatting_representation_character_type_for_t<E, CharT>>,
+                  CharT
+              >
+              && ::beman::enum_formatting::unexported::identifier_character<
+                  ::beman::enum_formatting::unexported::formatting_representation_character_type_for_t<E, CharT>
+              >
 struct std::formatter<E, CharT>
-    : private std::formatter<std::conditional_t<
-        !std::meta::annotations_of_with_type(^^E, ^^::beman::enum_formatting::formatted_with_default<CharT>).empty(),
-        std::string_view,
-#ifdef BEMAN_ENUM_FORMATTING_FEATURE_SUPPORT_UTF8
-        std::u8string_view
-#else
-        std::string_view
-#endif
-    >, CharT>
-    , private std::formatter<std::underlying_type_t<E>, CharT> {
+    : private std::formatter<
+          std::
+              basic_string_view<::beman::enum_formatting::unexported::formatting_representation_character_type_for_t<E, CharT>>,
+          CharT
+      >,
+      private std::formatter<std::underlying_type_t<E>, CharT> {
 private:
-    static consteval auto narrow_format_annotations_of(std::meta::info enumeration)
-    {
-        return std::meta::annotations_of_with_type(enumeration, ^^::beman::enum_formatting::formatted_with_default<CharT>);
-    }
-
-    static consteval bool has_narrow_format_annotations(std::meta::info enumeration)
-    {
-        return !narrow_format_annotations_of(enumeration).empty();
-    }
-
-    static consteval auto narrow_annotation_count(std::meta::info enumeration)
-    {
-        return narrow_format_annotations_of(enumeration).size();
-    }
-
-    static consteval auto utf8_format_annotations_of(std::meta::info enumeration)
-    {
-        return std::meta::annotations_of_with_type(enumeration, ^^::beman::enum_formatting::u8formatted_with_default<CharT>);
-    }
-
-    static consteval bool has_utf8_format_annotations(std::meta::info enumeration)
-    {
-        return !utf8_format_annotations_of(enumeration).empty();
-    }
-
-    static consteval auto utf8_annotation_count(std::meta::info enumeration)
-    {
-        return utf8_format_annotations_of(enumeration).size();
-    }
-
-    consteval
-    {
-        using namespace std::literals;
-
-        const auto count_to_string = [](auto count) consteval {
-            std::array<char, std::numeric_limits<decltype(count)>::digits10 + 2> buffer{};
-            auto [ptr, _] = std::to_chars(buffer.begin(), buffer.end(), count);
-
-            return std::string{buffer.begin(), ptr};
-        };
-
-        static_assert(
-            !(has_narrow_format_annotations(^^E) && has_utf8_format_annotations(^^E)),
-            "'"s + ::beman::enum_formatting::unexported::identifier_or_display_string_of<char>(^^E)
-                + "' is annotated as both narrow-character formatted and UTF-8 formatted."sv
-        );
-
-        static_assert(
-            narrow_annotation_count(^^E) <= 1,
-            "Only one 'formatted' or 'formatted_with_default' annotation with the same format specifier character type may appertain to a single enumeration type. '"s
-                + ::beman::enum_formatting::unexported::identifier_or_display_string_of<char>(^^E) + "' has "sv
-                + count_to_string(narrow_annotation_count(^^E)) + "."sv
-        );
-
-        static_assert(
-            utf8_annotation_count(^^E) <= 1,
-            "Only one 'u8formatted' or 'u8formatted_with_default' annotation with the same format specifier character type may appertain to a single scoped enumeration type. '"s
-                + ::beman::enum_formatting::unexported::identifier_or_display_string_of<char>(^^E) + "' has "sv
-                + count_to_string(utf8_annotation_count(^^E)) + "."sv
-        );
-
-#ifndef BEMAN_ENUM_FORMATTING_FEATURE_SUPPORT_UTF8
-        static_assert(!has_utf8_format_annotations(^^E), "std::format does not currently support formatting UTF-8 strings.");
-#endif
-    }
-
     using format_specification = ::beman::enum_formatting::unexported::format_specification<CharT>;
 
-    using representation_character_type = std::conditional_t<has_narrow_format_annotations(^^E), char, char8_t>;
+    using formatting_annotation_type = ::beman::enum_formatting::unexported::formatting_annotation_for_t<E, CharT>;
 
-    /**
-     * @brief `format_defaults_t`: Holds the parsed default format specification and its parse context.
-     *
-     * @internal
-     */
-    struct format_defaults_t {
-        std::basic_format_parse_context<CharT> ctx;
-        format_specification spec;
+    using representation_character_type = formatting_annotation_type::representation_character_type;
 
-        constexpr format_defaults_t(std::basic_string_view<CharT> specifiers) : ctx{specifiers}, spec{specifiers}
-        {
-            ctx.advance_to(spec.begin());
-        }
-    };
-
-    ///@brief Extracts and parses the default format specification from the enumeration's annotation.
-    static consteval format_defaults_t get_validated_defaults()
-    {
+    ///@brief The default format specification extracted and parsed from the enumeration's annotation.
+    static constexpr auto annotated_defaults = std::invoke([] consteval {
         try {
-            if constexpr (has_narrow_format_annotations(^^E)) {
-                return {std::meta::extract<::beman::enum_formatting::formatted_with_default<CharT>>(
-                    narrow_format_annotations_of(^^E).front()
-                )};
-            } else {
-                return {std::meta::extract<::beman::enum_formatting::u8formatted_with_default<CharT>>(
-                    utf8_format_annotations_of(^^E).front()
-                )};
-            }
+            return format_specification{[:std::meta::constant_of(
+                                              std::meta::annotations_of_with_type(^^E, ^^formatting_annotation_type).front()
+                                          ):]};
         } catch (const std::format_error& error) {
             throw std::format_error(
                 "Invalid default format specification annotated onto '"
@@ -188,49 +101,51 @@ private:
                 + "': " + error.what()
             );
         }
-    }
+    });
 
-    ///@brief Creates the format string used to prefix a *type-qualified* representation.
-    static constexpr auto make_qualification_format_prefix()
-        requires std::same_as<CharT, char>
-    {
-        return std::string_view{"{}::"};
-    }
-#ifdef BEMAN_ENUM_FORMATTING_FEATURE_SUPPORT_UTF8
-    ///@brief Creates the format string used to prefix a *type-qualified* representation.
-    static constexpr auto make_qualification_format_prefix()
-        requires std::same_as<CharT, char8_t>
-    {
-        return std::u8string_view{u8"{}::"};
-    }
-#endif
+    ///@brief The format string used to prefix a *type-qualified* representation.
+    static constexpr auto qualification_format_prefix = std::invoke([] consteval {
+        if constexpr (std::same_as<CharT, char>) {
+            return std::string_view{"{}::"};
+        } else {
+            return std::u8string_view{u8"{}::"};
+        }
+    });
 
     ///@brief The selected *representation* used to format an enumeration value.
     enum class representation : std::uint8_t {
         string,  ///< The identifier of a matching enumerator, or a fallback pseudo-enumerator.
         integer, ///< The underlying integral value.
         type,    ///< The enumeration type name.
-    } representation_ = representation::string;
+    };
 
     ///@brief The *qualification* applied to a representation.
     enum class qualification : std::uint8_t {
         use_default, ///< Apply the *unspecified* qualification rules for the selected *representation*.
         qualified,   ///< The formatted result is *type-qualified*.
         unqualified, ///< The formatted result is *unqualified*.
-    } qualification_ = qualification::use_default;
+    };
+
+    ///@brief Default *representation* setting.
+    static constexpr auto default_representation = representation::string;
+
+    ///@brief Default *qualification* setting.
+    static constexpr auto default_qualification = qualification::use_default;
+
+    representation representation_ = default_representation;
+    qualification qualification_   = default_qualification;
 
 public:
     ///@brief Parses the format specification and selects the enumeration representation.
     constexpr auto parse(std::basic_format_parse_context<CharT>& caller_ctx)
     {
-        auto [default_spec_ctx, default_spec] = get_validated_defaults();
+        auto default_spec_ctx = std::basic_format_parse_context<CharT>{annotated_defaults.view_unconsumed_specifiers()};
 
         const auto caller_spec = format_specification{caller_ctx};
 
-        caller_ctx.advance_to(caller_spec.begin());
-        default_spec_ctx.advance_to(default_spec.begin());
+        caller_ctx.advance_to(caller_spec.view_unconsumed_specifiers().begin());
 
-        auto& active_spec = caller_spec.is_empty() ? default_spec : caller_spec;
+        auto& active_spec = caller_spec.is_empty() ? annotated_defaults : caller_spec;
 
         apply_representation(active_spec);
         apply_qualification(active_spec);
@@ -241,12 +156,16 @@ public:
             if constexpr (!std::meta::is_enumerable_type(^^E)) {
                 throw std::format_error("String representation is not available for unenumerable types.");
             } else {
-                active_ctx.advance_to(std::formatter<std::basic_string_view<CharT>, CharT>::parse(active_ctx));
+                active_ctx.advance_to(
+                    std::formatter<std::basic_string_view<representation_character_type>, CharT>::parse(active_ctx)
+                );
             }
         } else if (representation_ == representation::integer) {
             active_ctx.advance_to(std::formatter<std::underlying_type_t<E>, CharT>::parse(active_ctx));
         } else if (representation_ == representation::type) {
-            active_ctx.advance_to(std::formatter<std::basic_string_view<CharT>, CharT>::parse(active_ctx));
+            active_ctx.advance_to(
+                std::formatter<std::basic_string_view<representation_character_type>, CharT>::parse(active_ctx)
+            );
         } else {
             std::unreachable();
         }
@@ -274,7 +193,7 @@ public:
 
                 out = std::format_to(
                     out,
-                    make_qualification_format_prefix(),
+                    qualification_format_prefix,
                     ::beman::enum_formatting::unexported::identifier_or_display_string_of<representation_character_type>(^^E)
                 );
 
@@ -296,7 +215,7 @@ private:
     {
         switch (specification.get_representation()) {
             case format_specification::representation::unspecified:
-                //Keep the current value.
+                representation_ = default_representation;
                 break;
             case format_specification::representation::string:
                 representation_ = representation::string;
@@ -315,7 +234,7 @@ private:
     {
         switch (specification.get_qualification()) {
             case format_specification::qualification::unspecified:
-                //Keep the current value.
+                qualification_ = default_qualification;
                 break;
             case format_specification::qualification::qualified:
                 qualification_ = qualification::qualified;
@@ -327,33 +246,6 @@ private:
     }
 };
 
-/**
- * @fn static consteval format_defaults_t get_validated_defaults()
- *
- * @return The default format specification and its corresponding parse context.
- *
- * @details Extracts the matching formatting annotation and constructs a parse context and
- * `format_specification` from its default format specification. If parsing fails, the resulting
- * `std::format_error` identifies the annotated enumeration type.
- *
- * @throws std::format_error If the annotated default format specification is invalid.
- *
- * @internal
- */
-/**
- * @fn static constexpr auto make_qualification_format_prefix() requires std::same_as<CharT, char>
- *
- * @return The format string `{}::`, encoded using `char`.
- *
- * @internal
- */
-/**
- * @overload static constexpr auto make_qualification_format_prefix() requires std::same_as<CharT, char8_t>
- *
- * @return The format string `{}::`, encoded using `char8_t`.
- *
- * @internal
- */
 /**
  * @fn constexpr auto parse(std::basic_format_parse_context<CharT>& caller_ctx)
  *
@@ -399,7 +291,7 @@ private:
  * @param specification The parsed format specification.
  *
  * @details Updates the current representation when one is explicitly specified. An unspecified
- * representation leaves the current setting unchanged.
+ * representation restores the default setting.
  *
  * @internal
  */
@@ -409,7 +301,7 @@ private:
  * @param specification The parsed format specification.
  *
  * @details Updates the current qualification when one is explicitly specified. An unspecified
- * qualification leaves the current setting unchanged.
+ * qualification restores the default setting.
  *
  * @internal
  */
