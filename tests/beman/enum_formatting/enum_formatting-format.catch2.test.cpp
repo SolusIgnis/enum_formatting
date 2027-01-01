@@ -17,16 +17,18 @@ import beman.enum_formatting;
 
 using namespace beman::enum_formatting::annotations;
 
-TEST_CASE("std::formatter is available only for annotated scoped enumerations", "[unit][enum_formatting][std::formatter]")
+TEST_CASE("std::formatter is available only for annotated enumerations", "[unit][enum_formatting][std::formatter]")
 {
-    enum class unannotated {};
+    enum class unannotated_scoped {};
+    enum unannotated_unscoped {};
 
-    enum unscoped {};
-    enum class[[= formatted]] annotated {};
+    enum class[[= formatted]] annotated_scoped {};
+    enum[[= formatted]] annotated_unscoped {};
 
-    CHECK(std::formattable<annotated, char>);
-    CHECK_FALSE(std::formattable<unannotated, char>);
-    CHECK_FALSE(std::formattable<unscoped, char>);
+    CHECK(std::formattable<annotated_scoped, char>);
+    CHECK_FALSE(std::formattable<unannotated_scoped, char>);
+    CHECK(std::formattable<annotated_unscoped, char>);
+    CHECK_FALSE(std::formattable<unannotated_unscoped, char>);
 }
 
 TEST_CASE("formatter parses valid specifications", "[unit][enum_formatting][formatter][parse]")
