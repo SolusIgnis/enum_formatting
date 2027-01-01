@@ -45,7 +45,7 @@ TEST_CASE("formatter parses valid specifications", "[unit][enum_formatting][form
 
         SECTION("integer representation")
         {
-            std::format_parse_context context{"iq:#04X"};
+            std::format_parse_context context{"i:#04X"};
             CHECK(formatter.parse(context) == context.end());
         }
 
@@ -87,6 +87,22 @@ TEST_CASE("formatter rejects invalid representation combinations", "[unit][enum_
     CHECK_THROWS_AS(
         std::invoke([&] {
             auto ctx = std::format_parse_context{"ix:#04x"};
+            formatter.parse(ctx);
+        }),
+        std::format_error
+    );
+
+    CHECK_THROWS_AS(
+        std::invoke([&] {
+            auto ctx = std::format_parse_context{"iq"};
+            formatter.parse(ctx);
+        }),
+        std::format_error
+    );
+
+    CHECK_THROWS_AS(
+        std::invoke([&] {
+            auto ctx = std::format_parse_context{"iu"};
             formatter.parse(ctx);
         }),
         std::format_error
@@ -136,9 +152,6 @@ TEST_CASE("std::format formats annotated scoped enumerations", "[integration][en
     {
         CHECK(std::format("{:sq}", arbitrary_color::red) == "arbitrary_color::red");
         CHECK(std::format("{:su}", arbitrary_color::red) == "red");
-
-        CHECK(std::format("{:iq}", arbitrary_color::red) == "arbitrary_color::42");
-        CHECK(std::format("{:iu}", arbitrary_color::red) == "42");
     }
 
     SECTION("qualification of unnamed values")
@@ -150,8 +163,6 @@ TEST_CASE("std::format formats annotated scoped enumerations", "[integration][en
         CHECK(std::format("{:su}", value) == "7");
 
         CHECK(std::format("{:i}", value) == "7");
-        CHECK(std::format("{:iq}", value) == "arbitrary_color::7");
-        CHECK(std::format("{:iu}", value) == "7");
     }
 }
 
