@@ -20,9 +20,11 @@ using namespace beman::enum_formatting::annotations;
 TEST_CASE("std::formatter is available only for annotated enumerations", "[unit][enum_formatting][std::formatter]")
 {
     enum class unannotated_scoped {};
+
     enum unannotated_unscoped {};
 
     enum class[[= formatted]] annotated_scoped {};
+
     enum[[= formatted]] annotated_unscoped {};
 
     CHECK(std::formattable<annotated_scoped, char>);
