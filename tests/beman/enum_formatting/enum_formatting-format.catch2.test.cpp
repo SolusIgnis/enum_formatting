@@ -17,16 +17,20 @@ import beman.enum_formatting;
 
 using namespace beman::enum_formatting::annotations;
 
-TEST_CASE("std::formatter is available only for annotated scoped enumerations", "[unit][enum_formatting][std::formatter]")
+TEST_CASE("std::formatter is available only for annotated enumerations", "[unit][enum_formatting][std::formatter]")
 {
-    enum class unannotated {};
+    enum class unannotated_scoped {};
 
-    enum unscoped {};
-    enum class[[= formatted]] annotated {};
+    enum unannotated_unscoped {};
 
-    CHECK(std::formattable<annotated, char>);
-    CHECK_FALSE(std::formattable<unannotated, char>);
-    CHECK_FALSE(std::formattable<unscoped, char>);
+    enum class[[= formatted]] annotated_scoped {};
+
+    enum[[= formatted]] annotated_unscoped {};
+
+    CHECK(std::formattable<annotated_scoped, char>);
+    CHECK_FALSE(std::formattable<unannotated_scoped, char>);
+    CHECK(std::formattable<annotated_unscoped, char>);
+    CHECK_FALSE(std::formattable<unannotated_unscoped, char>);
 }
 
 TEST_CASE("formatter parses valid specifications", "[unit][enum_formatting][formatter][parse]")
@@ -45,7 +49,7 @@ TEST_CASE("formatter parses valid specifications", "[unit][enum_formatting][form
 
         SECTION("integer representation")
         {
-            std::format_parse_context context{"iq:#04X"};
+            std::format_parse_context context{"i:#04X"};
             CHECK(formatter.parse(context) == context.end());
         }
 
@@ -87,6 +91,22 @@ TEST_CASE("formatter rejects invalid representation combinations", "[unit][enum_
     CHECK_THROWS_AS(
         std::invoke([&] {
             auto ctx = std::format_parse_context{"ix:#04x"};
+            formatter.parse(ctx);
+        }),
+        std::format_error
+    );
+
+    CHECK_THROWS_AS(
+        std::invoke([&] {
+            auto ctx = std::format_parse_context{"iq"};
+            formatter.parse(ctx);
+        }),
+        std::format_error
+    );
+
+    CHECK_THROWS_AS(
+        std::invoke([&] {
+            auto ctx = std::format_parse_context{"iu"};
             formatter.parse(ctx);
         }),
         std::format_error
@@ -136,9 +156,6 @@ TEST_CASE("std::format formats annotated scoped enumerations", "[integration][en
     {
         CHECK(std::format("{:sq}", arbitrary_color::red) == "arbitrary_color::red");
         CHECK(std::format("{:su}", arbitrary_color::red) == "red");
-
-        CHECK(std::format("{:iq}", arbitrary_color::red) == "arbitrary_color::42");
-        CHECK(std::format("{:iu}", arbitrary_color::red) == "42");
     }
 
     SECTION("qualification of unnamed values")
@@ -150,8 +167,6 @@ TEST_CASE("std::format formats annotated scoped enumerations", "[integration][en
         CHECK(std::format("{:su}", value) == "7");
 
         CHECK(std::format("{:i}", value) == "7");
-        CHECK(std::format("{:iq}", value) == "arbitrary_color::7");
-        CHECK(std::format("{:iu}", value) == "7");
     }
 }
 

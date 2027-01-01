@@ -229,8 +229,8 @@ namespace beman::enum_formatting::unexported {
                 return parser_state::done;
             } else if (specifiers.starts_with(format_delimiter)) {
                 return parser_state::ready_to_forward;
-            } else if (representation_ == representation::type) {
-                throw std::format_error("Qualification specifier ('q' or 'u') is invalid for type representation ('t').");
+            } else if (representation_ != representation::string) {
+                throw std::format_error("Qualification specifier ('q' or 'u') is only valid for string representation ('s').");
             } else if (match_qualification_specifier(specifiers)) {
                 return parser_state::valid_qualification;
             } else {

@@ -103,15 +103,6 @@ private:
         }
     });
 
-    ///@brief The format string used to prefix a *type-qualified* representation.
-    static constexpr auto qualification_format_prefix = std::invoke([] consteval {
-        if constexpr (std::same_as<CharT, char>) {
-            return std::string_view{"{}::"};
-        } else {
-            return std::u8string_view{u8"{}::"};
-        }
-    });
-
     ///@brief The selected *representation* used to format an enumeration value.
     enum class representation : std::uint8_t {
         string,  ///< The identifier of a matching enumerator, or a fallback pseudo-enumerator.
@@ -188,17 +179,6 @@ public:
                 ctx
             );
         } else if (representation_ == representation::integer) {
-            if (qualification_ == qualification::qualified) {
-                auto out = ctx.out();
-
-                out = std::format_to(
-                    out,
-                    qualification_format_prefix,
-                    ::beman::enum_formatting::unexported::identifier_or_display_string_of<representation_character_type>(^^E)
-                );
-
-                ctx.advance_to(out);
-            }
             return std::formatter<std::underlying_type_t<E>, CharT>::format(std::to_underlying(value), ctx);
         } else if (representation_ == representation::type) {
             return std::formatter<std::basic_string_view<representation_character_type>, CharT>::format(

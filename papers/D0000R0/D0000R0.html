@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="mpark/wg21" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <meta name="dcterms.date" content="2026-12-14" />
+  <meta name="dcterms.date" content="2027-01-01" />
   <title>Scoped Enumeration Stringification and Annotation-Driven
 Defaultable Formatting with C++26 Static Reflection</title>
   <style>
@@ -1586,7 +1586,7 @@ and
   </tr>
   <tr>
     <td>Date:</td>
-    <td>2026-12-14</td>
+    <td>2027-01-01</td>
   </tr>
   <tr>
     <td style="vertical-align:top">Project:</td>
@@ -1684,9 +1684,11 @@ Format Specification</a></li>
 Syntax</a></li>
 <li><a href="#string-representation-of-unenumerated-values" id="toc-string-representation-of-unenumerated-values"><span class="toc-section-number">5.7.7</span> String Representation of
 Unenumerated Values</a></li>
-<li><a href="#spelling-unnamed-enumerations" id="toc-spelling-unnamed-enumerations"><span class="toc-section-number">5.7.8</span> Spelling Unnamed
+<li><a href="#type-qualification-of-the-integer-representation" id="toc-type-qualification-of-the-integer-representation"><span class="toc-section-number">5.7.8</span> Type-Qualification of the
+Integer Representation</a></li>
+<li><a href="#spelling-unnamed-enumerations" id="toc-spelling-unnamed-enumerations"><span class="toc-section-number">5.7.9</span> Spelling Unnamed
 Enumerations</a></li>
-<li><a href="#rejecting-non-enumerable-types-at-formatter-instantiation" id="toc-rejecting-non-enumerable-types-at-formatter-instantiation"><span class="toc-section-number">5.7.9</span> Rejecting Non-Enumerable Types
+<li><a href="#rejecting-non-enumerable-types-at-formatter-instantiation" id="toc-rejecting-non-enumerable-types-at-formatter-instantiation"><span class="toc-section-number">5.7.10</span> Rejecting Non-Enumerable Types
 at <code class="sourceCode cpp">formatter</code> Instantiation</a></li>
 </ul></li>
 </ul></li>
@@ -2303,16 +2305,13 @@ This allows the user to separately format the type name and the value
 from the same positional argument (e.g.,
 <code class="sourceCode cpp">std<span class="op">::</span>format<span class="op">(</span><span class="st">&quot;{0:t:&gt;9}::{0:i:#04x}&quot;</span><span class="op">,</span> e<span class="op">);</span></code>).</p>
 <h4 data-number="5.2.2.2" id="type-qualification"><span class="header-section-number">5.2.2.2</span> Type-Qualification<a href="#type-qualification" class="self-link"></a></h4>
-<p>When a representation other than <em>type</em> is specified, the
-optional qualification specifier selects whether to
-<em>type-qualify</em> the output. This prepends the enumeration type’s
-identifier and two colons in the form of the scope resolution operator
+<p>When the <em>string</em> representation is specified, the optional
+qualification specifier selects whether to <em>type-qualify</em> the
+output. This prepends the enumeration type’s identifier and two colons
+in the form of the scope resolution operator
 (<code class="sourceCode cpp"><span class="op">::</span></code>) to the
-string or integer representation. When the representation is
-<em>string</em>, the type qualification is prepended before forwarding
-to the string formatter. Since the underlying integral type formatter
-does not format arbitrary characters, the <em>integer</em>
-representation prepends the type qualification to the result.</p>
+<em>string</em> representation. The type qualification is prepended
+before forwarding to the string formatter.</p>
 <p>Type-qualified output is specified by
 <code class="sourceCode cpp"><span class="ch">&#39;q&#39;</span></code>,
 and unqualified output is specified by
@@ -2328,8 +2327,8 @@ into the format grammar and naturally extends the replacement field to
 give the appearance of a third section. This results in replacement
 fields that look like
 <code class="sourceCode cpp"><span class="st">&quot;{:i:02X}&quot;</span></code>,
-<code class="sourceCode cpp"><span class="st">&quot;{:iq}&quot;</span></code>,
-<code class="sourceCode cpp"><span class="st">&quot;{:s:}&quot;</span></code>,
+<code class="sourceCode cpp"><span class="st">&quot;{:i}&quot;</span></code>,
+<code class="sourceCode cpp"><span class="st">&quot;{:sq:}&quot;</span></code>,
 <code class="sourceCode cpp"><span class="st">&quot;</span><span class="sc">{:}</span><span class="st">&quot;</span></code>,
 or
 <code class="sourceCode cpp"><span class="st">&quot;{::}&quot;</span></code>.</p>
@@ -2489,8 +2488,8 @@ the committee prefer it, that would complicate the interface and reduce
 usability in generic contexts. See <a href="#uniform-vs.-inferred-default-representation">Uniform vs. Inferred
 Default Representation</a>.</p>
 <h2 data-number="5.4" id="default-type-qualification"><span class="header-section-number">5.4</span> Default Type-Qualification<a href="#default-type-qualification" class="self-link"></a></h2>
-<p>This paper proposes a “smart default” type-qualification where the
-default depends on the specified representation and whether the value
+<p>This paper proposes a “smart default” type-qualification for the
+string representation, where the default depends on whether the value
 corresponds to a named enumerator. As the name of an enumerator often
 carries sufficient context for a familiar user to identify its probable
 type, the default in this case is unqualified. For values without a
@@ -2499,11 +2498,7 @@ value as a type-qualified pseudo-enumerator because the numeric value
 alone carries no context. These defaults apply to both the
 <code class="sourceCode cpp">std<span class="op">::</span>formatter</code>
 and to
-<code class="sourceCode cpp">std<span class="op">::</span>to_string</code>.
-When the specified format representation is the underlying integral
-type, the default is an unqualified number, trusting the caller to
-provide appropriate context (or to specify a type-qualified format if
-desired).</p>
+<code class="sourceCode cpp">std<span class="op">::</span>to_string</code>.</p>
 <h2 data-number="5.5" id="non-enumerable-types"><span class="header-section-number">5.5</span> Non-Enumerable Types<a href="#non-enumerable-types" class="self-link"></a></h2>
 <p>The
 <code class="sourceCode cpp">std<span class="op">::</span>to_string</code>
@@ -2541,6 +2536,15 @@ of the annotation objects if the standard were to permit it in the
 future. The revised definition would also employ the
 <code class="sourceCode cpp">structural</code> class-property-specifier
 to allow real encapsulation.</p>
+<p><strong>Update:</strong> <em>With the adoption of P3861R1 into the
+C++26 DIS, an upcoming revision to this proposal will likely replace the
+currently unspecified data members and the conversion operator in
+<code class="sourceCode cpp">basic_formatted_with_default</code> with a
+single
+<code class="sourceCode cpp"><span class="kw">const</span> std<span class="op">::</span>basic_string_view</code>
+public data member. This would preserve the encapsulation of the string
+without requiring any private members but is impractical today without
+compiler support.</em></p>
 <h3 data-number="5.6.3" id="utf-8-support-in-stdformatter"><span class="header-section-number">5.6.3</span> UTF-8 Support in
 <code class="sourceCode cpp">std<span class="op">::</span>formatter</code><a href="#utf-8-support-in-stdformatter" class="self-link"></a></h3>
 <p>This proposal does not extend
@@ -2966,7 +2970,36 @@ proposed here provides that functionality:</p>
 </tbody>
 </table>
 </div>
-<h3 data-number="5.7.8" id="spelling-unnamed-enumerations"><span class="header-section-number">5.7.8</span> Spelling Unnamed
+<h3 data-number="5.7.8" id="type-qualification-of-the-integer-representation"><span class="header-section-number">5.7.8</span> Type-Qualification of the
+Integer Representation<a href="#type-qualification-of-the-integer-representation" class="self-link"></a></h3>
+<p>An alternative grammar would allow the <em>qualification</em>
+specifier for the <em>integer</em> representation. This would allow
+<code class="sourceCode cpp"><span class="st">&quot;{:iq}&quot;</span></code>
+or
+<code class="sourceCode cpp"><span class="st">&quot;{:iu}&quot;</span></code>
+(the default and equivalent to the proposed output). The
+<code class="sourceCode cpp"><span class="st">&quot;{:iq}&quot;</span></code>
+form would produce a <em>type-qualified</em> pseudo-enumerator,
+analogous to the pseudo-enumerator produced by the <em>string</em>
+representation for an unenumerated value, but regardless of whether the
+value has an enumerator.</p>
+<p>The <em>std-format-spec</em> (including width and alignment) could
+only be applied to the underlying integral value because integer
+formatters don’t format arbitrary characters. This result could be
+confusing make the feature more difficult to teach. Since the result of
+the unproposed
+<code class="sourceCode cpp"><span class="st">&quot;{:iq}&quot;</span></code>
+can be achieved by explicitly combining the <em>type</em> and
+<em>integer</em> representations (e.g.,
+<code class="sourceCode cpp"><span class="st">&quot;{0:t}::{0:i}&quot;</span></code>),
+this proposal always makes the <em>integer</em> representation
+<em>unqualified</em>. This does not allow a type-qualified
+pseudo-enumerator to be formed by a single replacement field, so an
+annotation-provided default specification cannot produce one. The
+trade-off between teachability/clarity and annotation expressiveness
+made this alternative worth considering, but this proposal chose the
+option that is easier to teach.</p>
+<h3 data-number="5.7.9" id="spelling-unnamed-enumerations"><span class="header-section-number">5.7.9</span> Spelling Unnamed
 Enumerations<a href="#spelling-unnamed-enumerations" class="self-link"></a></h3>
 <p>An alternative design would reject format specifications requesting
 <em>type</em> representation or type-qualification for values of unnamed
@@ -2980,7 +3013,7 @@ spelling of an unnamed enumeration is inherently
 implementation-dependent, using the implementation’s string
 representation is preferable to making otherwise valid formatting
 requests ill-formed.</p>
-<h3 data-number="5.7.9" id="rejecting-non-enumerable-types-at-formatter-instantiation"><span class="header-section-number">5.7.9</span> Rejecting Non-Enumerable
+<h3 data-number="5.7.10" id="rejecting-non-enumerable-types-at-formatter-instantiation"><span class="header-section-number">5.7.10</span> Rejecting Non-Enumerable
 Types at <code class="sourceCode cpp">formatter</code> Instantiation<a href="#rejecting-non-enumerable-types-at-formatter-instantiation" class="self-link"></a></h3>
 <p>The
 <code class="sourceCode cpp">std<span class="op">::</span>formatter</code>
@@ -3134,14 +3167,15 @@ used for the enumeration value: <strong><em>string</em></strong>
 (<code class="sourceCode cpp"><span class="ch">&#39;i&#39;</span></code>),
 or <strong><em>type</em></strong>
 (<code class="sourceCode cpp"><span class="ch">&#39;t&#39;</span></code>).
-The optional <em>qualification</em> character specifies whether the
-representation is <strong><em>type-qualified</em></strong>
+For the <em>string</em> representation, the optional
+<em>qualification</em> character specifies whether the representation is
+<strong><em>type-qualified</em></strong>
 (<code class="sourceCode cpp"><span class="ch">&#39;q&#39;</span></code>),
 <strong><em>unqualified</em></strong>
 (<code class="sourceCode cpp"><span class="ch">&#39;u&#39;</span></code>),
 or <strong><em>unspecified</em></strong> (no <em>qualification</em>
 character). A <em>qualification</em> character shall not be specified
-with the <em>type</em> representation.</p>
+with the <em>integer</em> or <em>type</em> representation.</p>
 <p>As a <em>std-format-spec</em> may be an empty sequence, it is not
 redundantly marked as optional.</p>
 <p>The following rules apply when parsing an <em>enum-format-spec</em>
@@ -3189,8 +3223,9 @@ enumerable type, <code class="sourceCode cpp">parse</code> throws
 <code class="sourceCode cpp">std<span class="op">::</span>format_error</code>.
 Formatting with <em>integer</em> or <em>type</em> representation remains
 valid for non-enumerable types.</li>
-<li>If the resolved representation is <em>type</em> and a qualification
-character is specified, <code class="sourceCode cpp">parse</code> throws
+<li>If the resolved representation is not <em>string</em> and a
+qualification character is specified,
+<code class="sourceCode cpp">parse</code> throws
 <code class="sourceCode cpp">std<span class="op">::</span>format_error</code>.</li>
 </ul>
 <p>When formatting a value <code class="sourceCode cpp">v</code> of type
@@ -3205,8 +3240,8 @@ is <code class="sourceCode cpp"><span class="kw">true</span></code>, the
 qualification is <em>unqualified</em>.</li>
 <li>Otherwise, the qualification is <em>type-qualified</em>.</li>
 </ol></li>
-<li>When formatting using the <em>integer</em> representation, the
-qualification is <em>unqualified</em>.</li>
+<li>When formatting using the <em>integer</em> representation,
+qualification does not apply.</li>
 <li>When formatting using the <em>type</em> representation,
 qualification does not apply because the output is the enumeration
 type’s identifier itself.</li>
@@ -3248,8 +3283,8 @@ those that would be produced by
 when <code class="sourceCode cpp">RepresentationCharT</code> is
 <code class="sourceCode cpp"><span class="dt">char</span></code>) are
 used in place of an identifier.</p>
-<p>The <strong><em>type-qualifier</em></strong> is resolved as
-follows:</p>
+<p>When formatting using the <em>string</em> representation, the
+<strong><em>type-qualifier</em></strong> is resolved as follows:</p>
 <ul>
 <li>When formatting using the <em>type-qualified</em> qualification, the
 <em>type-qualifier</em> is the <em>type-name</em> followed by
@@ -3291,9 +3326,8 @@ the result of formatting the character sequence consisting of the
 <em>type-qualifier</em> followed by the <em>representation-value</em>
 with the <em>representation-formatter</em>.</li>
 <li>The result of formatting using the <em>integer</em> representation
-is the character sequence consisting of the <em>type-qualifier</em>
-followed by the result of formatting the <em>representation-value</em>
-with the <em>representation-formatter</em>.</li>
+is the result of formatting the <em>representation-value</em> with the
+<em>representation-formatter</em>.</li>
 <li>The result of formatting using the <em>type</em> representation is
 the result of formatting the <em>representation-value</em> with the
 <em>representation-formatter</em>.</li>
@@ -3492,8 +3526,9 @@ cover enumeration membership, string conversion, annotation objects, and
 formatting behavior. The formatter tests exercise all nine combinations
 of the three representations and the three qualification states
 (qualified, unqualified, and unspecified), including the required
-rejection of qualification with the type representation. They also
-verify cases where parsing a format specification is required to throw
+rejection of qualification with the <em>integer</em> and <em>type</em>
+representations. They also verify cases where parsing a format
+specification is required to throw
 <code class="sourceCode cpp">std<span class="op">::</span>format_error</code>.</p>
 <p>The repository also includes an examples suite similar to the one
 developed with the initial Compiler Explorer prototype. The examples
